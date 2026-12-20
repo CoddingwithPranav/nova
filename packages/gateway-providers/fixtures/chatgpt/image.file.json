@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/chatgpt/files/e5c8dd9fb36c456ab3ab75d1ae508540.png",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "1471536",
+      "content-type": "image/png"
+    },
+    "body": {
+      "bytes": 1471536,
+      "contentType": "image/png"
+    }
+  },
+  "durationMs": 4,
+  "recordedAt": "2026-09-10T22:01:55.987Z"
+}

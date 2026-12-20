@@ -1,0 +1,87 @@
+# The AI gateway (gateway/) as one container: the FastAPI server, Nova Browser
+# (Debian's stock Firefox ESR, branded and stripped, driven over WebDriver BiDi -
+# docs/gateway-browser.md), and a virtual display (Xvfb + x11vnc) that is
+# started only while an operator is signing in through Settings → Gateway.
+# Built for amd64 and arm64 — nova is an Ampere A1.
+#
+# Everything the gateway writes lives under /data (a named volume): imported
+# source profiles, the runtime browser profiles, generated media, chat history.
+# Losing the image costs nothing; losing /data costs every session.
+FROM python:3.14-slim-bookworm
+# uv pinned by copying its binary: the combined uv+python images carry no
+# version tag, and "latest" is how a build changes underneath you.
+COPY --from=ghcr.io/astral-sh/uv:0.12.16 /uv /uvx /bin/
+
+ENV PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1
+
+# firefox-esr is the only browser in the image: automation (Nova Browser) and
+# the sign-ins a person does over noVNC open the same stock build. Google
+# answers a sign-in from Playwright's patched Firefox with "This browser or
+# app may not be secure" (nova, 2026-09-19); the stock ESR goes through.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl xvfb x11vnc fonts-noto-core fonts-noto-color-emoji \
+      firefox-esr zip unzip \
+ && rm -rf /var/lib/apt/lists/* \
+ && firefox-esr --version
+
+# Nova Browser: the same stock ESR, branded (name and icon a person sees in the
+# sign-in window), locked by policy (no updates, extensions, bookmarks,
+# telemetry) and stripped of what nothing here reaches (crash reporter,
+# dictionaries, system add-ons but web compatibility). What a website can read
+# - application name, version, user agent - is untouched (gateway/nova-browser).
+COPY gateway/nova-browser /opt/nova-browser
+RUN python3 /opt/nova-browser/install.py /usr/lib/firefox-esr \
+ && nova-browser --version
+
+WORKDIR /app
+
+# Dependencies first so a source change does not reinstall the world.
+COPY gateway/pyproject.toml gateway/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+COPY gateway/ ./
+RUN uv sync --frozen --no-dev
+
+# `chown -R /app` would copy every layer above into a new one; only what the
+# process writes needs to be its own, and that is /data (and /app for the
+# editable install's egg-info, kept small).
+RUN useradd --create-home --uid 1001 gateway \
+ && mkdir -p /data \
+ && chown gateway:gateway /data /app
+USER gateway
+
+ENV FIREFOX_BINARY=/usr/bin/firefox-esr \
+    NOVA_BROWSER_BINARY=/usr/local/bin/nova-browser \
+    NOVA_BROWSER_RUNTIME_DIR=/dev/shm \
+    NOVA_BROWSER_CACHE_DIR=/data/nova-cache \
+    LOGURU_LEVEL=INFO \
+    FIREFOX_PROFILE_ROOTS=/data/firefox-source \
+    FIREFOX_AUTO_OPEN=true \
+    FIREFOX_AUTO_OPEN_MODE=background \
+    FLOW_PROFILE_DIR=/data/profiles/flow \
+    FLOW_HEADLESS=true \
+    CHATGPT_PROFILE_DIR=/data/profiles/chatgpt \
+    CHATGPT_HEADLESS=true \
+    QWEN_PROFILE_DIR=/data/profiles/qwen \
+    QWEN_HEADLESS=true \
+    TIKTOK_ADS_PROFILE_DIR=/data/profiles/tiktok-ads \
+    TIKTOK_ADS_HEADLESS=true \
+    GEMINI_COOKIE_PATH=/data/cookies/gemini \
+    OUTPUT_DIR=/data/output \
+    CHAT_DB_PATH=/data/chat.sqlite \
+    ANTIGRAVITY_DATA_DIR=/data/antigravity \
+    ANTIGRAVITY_OUTPUT_DIR=/data/output/antigravity \
+    GATEWAY_DISPLAY=:99 \
+    GATEWAY_VNC_PORT=5900 \
+    HOME=/home/gateway
+
+VOLUME ["/data"]
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=5 \
+  CMD curl -fsS http://127.0.0.1:8000/health >/dev/null || exit 1
+
+CMD ["uv", "run", "--no-sync", "homelab-gateway", "--host", "0.0.0.0", "--port", "8000"]

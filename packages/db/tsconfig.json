@@ -1,0 +1,12 @@
+{
+  "extends": "@homelab/config/tsconfig.node.json",
+  "compilerOptions": {
+    // rootDir is the package root, not src/: the Prisma 7 generator emits
+    // TypeScript into generated/, which must be compiled alongside src/.
+    "rootDir": ".",
+    "outDir": "dist",
+    "declarationMap": false
+  },
+  "include": ["src/**/*.ts", "generated/**/*.ts"],
+  "exclude": ["dist", "prisma.config.ts"]
+}

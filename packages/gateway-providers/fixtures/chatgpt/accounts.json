@@ -1,0 +1,51 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/chatgpt/v1/accounts",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "631",
+      "content-type": "application/json"
+    },
+    "body": {
+      "accounts": [
+        {
+          "id": "utsj5yh1-profile-2",
+          "label": "default-release",
+          "email": null,
+          "ready": true,
+          "profile": "/home/<user>/.config/mozilla/firefox/uTsJ5Yh1.Profile 2",
+          "cooling": false,
+          "detail": null
+        },
+        {
+          "id": "default-release",
+          "label": "aiper3a8.default-release",
+          "email": null,
+          "ready": true,
+          "profile": "/home/<user>/.config/mozilla/firefox/aiper3a8.default-release",
+          "cooling": false,
+          "detail": null
+        },
+        {
+          "id": "hnjqmo7s-profile-1",
+          "label": "HnjQMO7s.Profile 1",
+          "email": null,
+          "ready": true,
+          "profile": "/home/<user>/.config/mozilla/firefox/HnjQMO7s.Profile 1",
+          "cooling": false,
+          "detail": null
+        }
+      ],
+      "rotates": [
+        "/v1/images/generations"
+      ],
+      "primary": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 23,
+  "recordedAt": "2026-09-10T22:00:47.529Z"
+}

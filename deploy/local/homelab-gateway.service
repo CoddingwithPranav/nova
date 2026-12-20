@@ -1,0 +1,36 @@
+# The AI gateway, on the machine whose browsers it drives.
+#
+# A *user* unit, not a system one, and deliberately: the gateway reads Firefox
+# profiles out of $HOME and talks to a Chrome extension running in the
+# operator's own session. Installed to ~/.config/systemd/user/ and started with
+# `systemctl --user`. Run `loginctl enable-linger $USER` so it survives logout.
+[Unit]
+Description=Home Lab AI gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__WRAPPER_DIR__
+
+# `set -a; source .env` rather than systemd's EnvironmentFile=, and this is
+# load-bearing. Most of the gateway's configuration is read by pydantic-settings
+# with env_file=".env", but four variables — PUBLIC_BASE_URL,
+# BROWSER_AGENT_TOKEN, BROWSER_AGENT_ORIGIN and WARM_UP_ON_STARTUP — are read
+# at gateway level with a bare os.getenv, which never sees that file. Miss this
+# and the /agent WebSocket comes up with no token and accepts any connection,
+# while asset URLs silently ignore PUBLIC_BASE_URL.
+ExecStart=/bin/bash -lc 'set -a; . ./.env; set +a; exec ./run.sh --host 127.0.0.1 --port 8000'
+
+# 127.0.0.1, never 0.0.0.0. The tunnel daemon reaches it over loopback; binding
+# the interface would publish it on the LAN in parallel, unauthenticated on the
+# routes the gateway leaves open.
+
+Restart=always
+RestartSec=10
+# Playwright browsers and a Chromium session are heavy but bounded.
+TimeoutStopSec=30
+KillSignal=SIGINT
+
+[Install]
+WantedBy=default.target

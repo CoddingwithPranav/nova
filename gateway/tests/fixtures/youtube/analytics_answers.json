@@ -1,0 +1,4916 @@
+{
+ "captured": "2026-10-07, a 32-subscriber Shorts channel, 365 days, creator/get_channel_dashboard one node per call",
+ "answers": [
+  {
+   "endpoint": "analytics/TOTALS",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      },
+      {
+       "type": "EXTERNAL_WATCH_TIME"
+      },
+      {
+       "type": "SUBSCRIBERS_NET_CHANGE"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   119
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "EXTERNAL_WATCH_TIME",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "milliseconds": {
+                  "values": [
+                   1057858
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "SUBSCRIBERS_NET_CHANGE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   1
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_REACH",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "VIDEO_THUMBNAIL_IMPRESSIONS"
+      },
+      {
+       "type": "VIDEO_THUMBNAIL_IMPRESSIONS_VTR"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": []
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_SHORTS",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "SHORTS_FEED_IMPRESSIONS"
+      },
+      {
+       "type": "SHORTS_FEED_IMPRESSIONS_VTR"
+      },
+      {
+       "type": "ENGAGED_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_SHORTS",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "SHORTS_FEED_IMPRESSIONS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   95
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "SHORTS_FEED_IMPRESSIONS_VTR",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "percentages": {
+                  "values": [
+                   60
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "ENGAGED_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   59
+                  ]
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_WATCH",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "AVERAGE_WATCH_TIME"
+      },
+      {
+       "type": "AVERAGE_WATCH_PERCENTAGE"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_WATCH",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "AVERAGE_WATCH_TIME",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "milliseconds": {
+                  "values": [
+                   16792
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "AVERAGE_WATCH_PERCENTAGE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "percentages": {
+                  "values": [
+                   53.04
+                  ]
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_ENGAGEMENT",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "RATINGS_LIKES"
+      },
+      {
+       "type": "RATINGS_DISLIKES"
+      },
+      {
+       "type": "TOTAL_COMMENTS"
+      },
+      {
+       "type": "SHARINGS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_ENGAGEMENT",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "RATINGS_LIKES",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "RATINGS_DISLIKES",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "TOTAL_COMMENTS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "SHARINGS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_SUBSCRIBERS",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "SUBSCRIBERS_GAINED"
+      },
+      {
+       "type": "SUBSCRIBERS_LOST"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_SUBSCRIBERS",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "SUBSCRIBERS_GAINED",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   1
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "SUBSCRIBERS_LOST",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_VIEWERS",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "ESTIMATED_UNIQUE_VIEWERS"
+      },
+      {
+       "type": "NEW_VIEWERS"
+      },
+      {
+       "type": "RETURNING_VIEWERS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_VIEWERS",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "ESTIMATED_UNIQUE_VIEWERS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   4,
+                   1
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0
+                 ]
+                },
+                {
+                 "metric": {
+                  "type": "NEW_VIEWERS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   4,
+                   5
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0
+                 ]
+                },
+                {
+                 "metric": {
+                  "type": "RETURNING_VIEWERS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   4,
+                   5
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   0
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0
+                 ]
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 1,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_DAILY_DATA_PROCESSING",
+                  "startDate": 1791270000000,
+                  "endDate": 1791442800000,
+                  "columns": [
+                   {
+                    "type": "ESTIMATED_UNIQUE_VIEWERS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_TEMPORARY",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_DATA_MISSING"
+                 }
+                },
+                {
+                 "key": 4,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_UNIQUES_PERIOD_LONGER_THAN_90_DAYS",
+                  "columns": [
+                   {
+                    "type": "ESTIMATED_UNIQUE_VIEWERS"
+                   },
+                   {
+                    "type": "AVERAGE_VIEWS_PER_VIEWER"
+                   },
+                   {
+                    "type": "NEW_VIEWERS"
+                   },
+                   {
+                    "type": "RETURNING_VIEWERS"
+                   },
+                   {
+                    "type": "OCCASIONAL_VIEWERS"
+                   },
+                   {
+                    "type": "FREQUENT_VIEWERS"
+                   },
+                   {
+                    "type": "RECENT_VIEWERS"
+                   },
+                   {
+                    "type": "ESTIMATED_UNIQUE_VIEWERS_LAST28_DAYS"
+                   },
+                   {
+                    "type": "OCCASIONAL_VIEWERS28_DAYS"
+                   },
+                   {
+                    "type": "FREQUENT_VIEWERS28_DAYS"
+                   },
+                   {
+                    "type": "RECENT_VIEWERS28_DAYS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_DATA_MISSING"
+                 }
+                },
+                {
+                 "key": 5,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_DAILY_DATA_PROCESSING",
+                  "startDate": 1791183600000,
+                  "endDate": 1791442800000,
+                  "columns": [
+                   {
+                    "type": "NEW_VIEWERS"
+                   },
+                   {
+                    "type": "RETURNING_VIEWERS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_TEMPORARY",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_DATA_MISSING"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/TOTALS_EARNINGS",
+   "query": {
+    "query": {
+     "dimensions": [],
+     "metrics": [
+      {
+       "type": "TOTAL_ESTIMATED_EARNINGS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOTALS_EARNINGS",
+             "value": {
+              "resultTable": {
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "TOTAL_ESTIMATED_EARNINGS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "earnings": {
+                  "currency": "USD"
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_DAILY_DATA_PROCESSING",
+                  "startDate": 1791270000000,
+                  "endDate": 1791442800000,
+                  "columns": [
+                   {
+                    "type": "TOTAL_ESTIMATED_EARNINGS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_TEMPORARY",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_DATA_MISSING"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_DAY",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "DAY"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      },
+      {
+       "type": "EXTERNAL_WATCH_TIME"
+      },
+      {
+       "type": "SUBSCRIBERS_NET_CHANGE"
+      },
+      {
+       "type": "VIDEO_THUMBNAIL_IMPRESSIONS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_DAY",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "DAY"
+                 },
+                 "dateIds": {
+                  "values": [
+                   20251008,
+                   20251009,
+                   20251010,
+                   20251011,
+                   20251013,
+                   20251014,
+                   20251015,
+                   20251016,
+                   20251017,
+                   20251019,
+                   20251020,
+                   20251021,
+                   20251022,
+                   20251023,
+                   20251024,
+                   20251025,
+                   20251026,
+                   20251027,
+                   20251028,
+                   20251029,
+                   20251030,
+                   20251031,
+                   20251102,
+                   20251103,
+                   20251104,
+                   20251105,
+                   20251106,
+                   20251107,
+                   20251108,
+                   20251109,
+                   20251110,
+                   20251111,
+                   20251112,
+                   20251113,
+                   20251114,
+                   20251115,
+                   20251116,
+                   20251117,
+                   20251118,
+                   20251119,
+                   20251120,
+                   20251121,
+                   20251122,
+                   20251123,
+                   20251124,
+                   20251125,
+                   20251126,
+                   20251127,
+                   20251128,
+                   20251129,
+                   20251130,
+                   20251201,
+                   20251202,
+                   20251203,
+                   20251204,
+                   20251205,
+                   20251206,
+                   20251207,
+                   20251208,
+                   20251209,
+                   20251210,
+                   20251211,
+                   20251212,
+                   20251213,
+                   20251214,
+                   20251215,
+                   20251216,
+                   20251217,
+                   20251218,
+                   20251219,
+                   20251220,
+                   20251221,
+                   20251222,
+                   20251223,
+                   20251224,
+                   20251225,
+                   20251226,
+                   20251227,
+                   20251228,
+                   20251229,
+                   20251230,
+                   20251231,
+                   20260101,
+                   20260102,
+                   20260103,
+                   20260104,
+                   20260105,
+                   20260106,
+                   20260107,
+                   20260108,
+                   20260109,
+                   20260110,
+                   20260111,
+                   20260112,
+                   20260113,
+                   20260114,
+                   20260115,
+                   20260116,
+                   20260117,
+                   20260118,
+                   20260119,
+                   20260120,
+                   20260121,
+                   20260122,
+                   20260123,
+                   20260124,
+                   20260125,
+                   20260126,
+                   20260127,
+                   20260128,
+                   20260130,
+                   20260131,
+                   20260201,
+                   20260202,
+                   20260203,
+                   20260204,
+                   20260205,
+                   20260206,
+                   20260207,
+                   20260208,
+                   20260209,
+                   20260210,
+                   20260212,
+                   20260213,
+                   20260214,
+                   20260215,
+                   20260216,
+                   20260217,
+                   20260219,
+                   20260220,
+                   20260221,
+                   20260222,
+                   20260223,
+                   20260224,
+                   20260225,
+                   20260226,
+                   20260227,
+                   20260228,
+                   20260301,
+                   20260302,
+                   20260303,
+                   20260304,
+                   20260307,
+                   20260309,
+                   20260310,
+                   20260312,
+                   20260313,
+                   20260314,
+                   20260315,
+                   20260317,
+                   20260318,
+                   20260319,
+                   20260320,
+                   20260321,
+                   20260323,
+                   20260324,
+                   20260326,
+                   20260327,
+                   20260328,
+                   20260329,
+                   20260330,
+                   20260331,
+                   20260401,
+                   20260404,
+                   20260405,
+                   20260406,
+                   20260407,
+                   20260410,
+                   20260411,
+                   20260414,
+                   20260416,
+                   20260417,
+                   20260418,
+                   20260419,
+                   20260423,
+                   20260425,
+                   20260426,
+                   20260427,
+                   20260428,
+                   20260429,
+                   20260430,
+                   20260501,
+                   20260502,
+                   20260503,
+                   20260505,
+                   20260506,
+                   20260507,
+                   20260508,
+                   20260509,
+                   20260510,
+                   20260511,
+                   20260512,
+                   20260514,
+                   20260516,
+                   20260518,
+                   20260519,
+                   20260520,
+                   20260521,
+                   20260522,
+                   20260523,
+                   20260524,
+                   20260525,
+                   20260526,
+                   20260527,
+                   20260529,
+                   20260530,
+                   20260531,
+                   20260601,
+                   20260602,
+                   20260603,
+                   20260604,
+                   20260605,
+                   20260606,
+                   20260607,
+                   20260608,
+                   20260609,
+                   20260610,
+                   20260611,
+                   20260612,
+                   20260613,
+                   20260614,
+                   20260615,
+                   20260616,
+                   20260617,
+                   20260618,
+                   20260619,
+                   20260620,
+                   20260621,
+                   20260622,
+                   20260623,
+                   20260624,
+                   20260625,
+                   20260626,
+                   20260627,
+                   20260628,
+                   20260629,
+                   20260630,
+                   20260701,
+                   20260702,
+                   20260703,
+                   20260704,
+                   20260705,
+                   20260706,
+                   20260707,
+                   20260708,
+                   20260709,
+                   20260710,
+                   20260711,
+                   20260712,
+                   20260713,
+                   20260714,
+                   20260715,
+                   20260716,
+                   20260717,
+                   20260718,
+                   20260719,
+                   20260720,
+                   20260721,
+                   20260722,
+                   20260723,
+                   20260724,
+                   20260725,
+                   20260726,
+                   20260727,
+                   20260728,
+                   20260729,
+                   20260730,
+                   20260731,
+                   20260801,
+                   20260802,
+                   20260803,
+                   20260804,
+                   20260805,
+                   20260806,
+                   20260807,
+                   20260808,
+                   20260809,
+                   20260810,
+                   20260811,
+                   20260812,
+                   20260813,
+                   20260814,
+                   20260815,
+                   20260816,
+                   20260817,
+                   20260818,
+                   20260819,
+                   20260820,
+                   20260821,
+                   20260822,
+                   20260823,
+                   20260824,
+                   20260825,
+                   20260826,
+                   20260827,
+                   20260828,
+                   20260829,
+                   20260830,
+                   20260831,
+                   20260901,
+                   20260902,
+                   20260903,
+                   20260904,
+                   20260905,
+                   20260906,
+                   20260907,
+                   20260908,
+                   20260909,
+                   20260910,
+                   20260911,
+                   20260912,
+                   20260913,
+                   20260914,
+                   20260915,
+                   20260916,
+                   20260917,
+                   20260918,
+                   20260919,
+                   20260920,
+                   20260921,
+                   20260922,
+                   20260923,
+                   20260924,
+                   20260925,
+                   20260926,
+                   20260927,
+                   20260928,
+                   20260929,
+                   20260930,
+                   20261001,
+                   20261002,
+                   20261003,
+                   20261004,
+                   20261005,
+                   20261006,
+                   20261007
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   1,
+                   0,
+                   4,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   3,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   1,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2,
+                   1,
+                   0,
+                   0,
+                   0,
+                   1,
+                   1,
+                   0,
+                   1,
+                   2,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   2,
+                   2,
+                   0,
+                   0,
+                   1,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2,
+                   3,
+                   0,
+                   0,
+                   1,
+                   1,
+                   0,
+                   1,
+                   0,
+                   0,
+                   1,
+                   0,
+                   2,
+                   2,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   1,
+                   2,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   3,
+                   0,
+                   0,
+                   2,
+                   0,
+                   1,
+                   1,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   0,
+                   2,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   1,
+                   3,
+                   0,
+                   2,
+                   1,
+                   0,
+                   0,
+                   0,
+                   3,
+                   1,
+                   0,
+                   0,
+                   1,
+                   2,
+                   1,
+                   1,
+                   1,
+                   0,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   3,
+                   6,
+                   1,
+                   3,
+                   2,
+                   0,
+                   1,
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2,
+                   1,
+                   0,
+                   1
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  46,
+                  47,
+                  48,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54,
+                  55,
+                  56,
+                  57,
+                  58,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67,
+                  68,
+                  69,
+                  71,
+                  72,
+                  73,
+                  74,
+                  75,
+                  76,
+                  77,
+                  78,
+                  79,
+                  80,
+                  82,
+                  83,
+                  84,
+                  85,
+                  86,
+                  87,
+                  88,
+                  89,
+                  90,
+                  92,
+                  94,
+                  95,
+                  97,
+                  98,
+                  100,
+                  102,
+                  103,
+                  104,
+                  105,
+                  106,
+                  108,
+                  109,
+                  110,
+                  111,
+                  112,
+                  113,
+                  114,
+                  115,
+                  117,
+                  118,
+                  119,
+                  120,
+                  121,
+                  122,
+                  123,
+                  124,
+                  125,
+                  126,
+                  129,
+                  130,
+                  131,
+                  132,
+                  133,
+                  134,
+                  135,
+                  136,
+                  137,
+                  138,
+                  139,
+                  140,
+                  141,
+                  142,
+                  143,
+                  144,
+                  145,
+                  146,
+                  147,
+                  148,
+                  149,
+                  150,
+                  151,
+                  152,
+                  153,
+                  155,
+                  156,
+                  157,
+                  158,
+                  160,
+                  161,
+                  162,
+                  163,
+                  164,
+                  165,
+                  166,
+                  167,
+                  168,
+                  169,
+                  170,
+                  171,
+                  172,
+                  173,
+                  174,
+                  175,
+                  176,
+                  177,
+                  178,
+                  179,
+                  180,
+                  181,
+                  183,
+                  184,
+                  185,
+                  186,
+                  187,
+                  188,
+                  190,
+                  191,
+                  192,
+                  193,
+                  194,
+                  197,
+                  198,
+                  199,
+                  201,
+                  202,
+                  204,
+                  205,
+                  206,
+                  207,
+                  210,
+                  211,
+                  212,
+                  215,
+                  218,
+                  219,
+                  220,
+                  221,
+                  222,
+                  223,
+                  227,
+                  228,
+                  231,
+                  232,
+                  233,
+                  234,
+                  237,
+                  238,
+                  241,
+                  243,
+                  244,
+                  246,
+                  249,
+                  250,
+                  253,
+                  255,
+                  256,
+                  259,
+                  260,
+                  263,
+                  264,
+                  265,
+                  266,
+                  267,
+                  268,
+                  270,
+                  273,
+                  276,
+                  277,
+                  279,
+                  280,
+                  281,
+                  284,
+                  285,
+                  286,
+                  288,
+                  289,
+                  291,
+                  292,
+                  295,
+                  298,
+                  299,
+                  300,
+                  303,
+                  304,
+                  310,
+                  311,
+                  313,
+                  314,
+                  315,
+                  316,
+                  322,
+                  324,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331,
+                  334
+                 ]
+                },
+                {
+                 "metric": {
+                  "type": "EXTERNAL_WATCH_TIME",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "milliseconds": {
+                  "values": [
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   43100,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   800,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   12500,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2019,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   29990,
+                   19440,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1000,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   2400,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   35800,
+                   0,
+                   0,
+                   4300,
+                   0,
+                   0,
+                   16000,
+                   0,
+                   12600,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   33500,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   7400,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   800,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   8890,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1000,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   30200,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   7900,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   8603,
+                   9000,
+                   0,
+                   0,
+                   0,
+                   900,
+                   0,
+                   0,
+                   28710,
+                   0,
+                   0,
+                   0,
+                   0,
+                   30939,
+                   5550,
+                   0,
+                   0,
+                   0,
+                   640,
+                   4000,
+                   0,
+                   1680,
+                   2700,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   1600,
+                   1900,
+                   32721,
+                   0,
+                   0,
+                   676,
+                   1200,
+                   0,
+                   0,
+                   0,
+                   0,
+                   27475,
+                   8300,
+                   0,
+                   0,
+                   14920,
+                   5000,
+                   0,
+                   3400,
+                   0,
+                   0,
+                   4100,
+                   0,
+                   4000,
+                   26800,
+                   0,
+                   0,
+                   12000,
+                   0,
+                   0,
+                   3600,
+                   0,
+                   0,
+                   0,
+                   34630,
+                   0,
+                   0,
+                   880,
+                   1000,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   31900,
+                   0,
+                   0,
+                   15537,
+                   0,
+                   11100,
+                   2900,
+                   0,
+                   0,
+                   17400,
+                   0,
+                   0,
+                   0,
+                   3614,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   4610,
+                   0,
+                   0,
+                   28600,
+                   41500,
+                   0,
+                   34938,
+                   96,
+                   0,
+                   0,
+                   0,
+                   35200,
+                   13800,
+                   0,
+                   0,
+                   0,
+                   9200,
+                   3900,
+                   34100,
+                   1400,
+                   0,
+                   0,
+                   6330,
+                   0,
+                   0,
+                   0,
+                   0,
+                   50300,
+                   66400,
+                   0,
+                   36900,
+                   10900,
+                   0,
+                   17480,
+                   0,
+                   410,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   13080,
+                   7700,
+                   0,
+                   12000
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  46,
+                  47,
+                  48,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54,
+                  55,
+                  56,
+                  57,
+                  58,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67,
+                  68,
+                  69,
+                  71,
+                  72,
+                  73,
+                  74,
+                  75,
+                  76,
+                  77,
+                  78,
+                  79,
+                  80,
+                  82,
+                  83,
+                  84,
+                  85,
+                  86,
+                  87,
+                  88,
+                  89,
+                  90,
+                  92,
+                  94,
+                  95,
+                  97,
+                  98,
+                  100,
+                  102,
+                  103,
+                  104,
+                  105,
+                  106,
+                  108,
+                  109,
+                  110,
+                  111,
+                  112,
+                  113,
+                  114,
+                  115,
+                  117,
+                  118,
+                  119,
+                  120,
+                  121,
+                  122,
+                  123,
+                  124,
+                  125,
+                  126,
+                  129,
+                  130,
+                  131,
+                  132,
+                  133,
+                  134,
+                  135,
+                  136,
+                  137,
+                  138,
+                  139,
+                  140,
+                  141,
+                  142,
+                  143,
+                  144,
+                  145,
+                  146,
+                  147,
+                  148,
+                  149,
+                  150,
+                  151,
+                  152,
+                  153,
+                  155,
+                  156,
+                  157,
+                  158,
+                  160,
+                  161,
+                  162,
+                  163,
+                  164,
+                  165,
+                  166,
+                  167,
+                  168,
+                  169,
+                  170,
+                  171,
+                  172,
+                  173,
+                  174,
+                  175,
+                  176,
+                  177,
+                  178,
+                  179,
+                  180,
+                  181,
+                  183,
+                  184,
+                  185,
+                  186,
+                  187,
+                  188,
+                  190,
+                  191,
+                  192,
+                  193,
+                  194,
+                  197,
+                  198,
+                  199,
+                  201,
+                  202,
+                  204,
+                  205,
+                  206,
+                  207,
+                  210,
+                  211,
+                  212,
+                  215,
+                  218,
+                  219,
+                  220,
+                  221,
+                  222,
+                  223,
+                  227,
+                  228,
+                  231,
+                  232,
+                  233,
+                  234,
+                  237,
+                  238,
+                  241,
+                  243,
+                  244,
+                  246,
+                  249,
+                  250,
+                  253,
+                  255,
+                  256,
+                  259,
+                  260,
+                  263,
+                  264,
+                  265,
+                  266,
+                  267,
+                  268,
+                  270,
+                  273,
+                  276,
+                  277,
+                  279,
+                  280,
+                  281,
+                  284,
+                  285,
+                  286,
+                  288,
+                  289,
+                  291,
+                  292,
+                  295,
+                  298,
+                  299,
+                  300,
+                  303,
+                  304,
+                  310,
+                  311,
+                  313,
+                  314,
+                  315,
+                  316,
+                  322,
+                  324,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331,
+                  334
+                 ]
+                },
+                {
+                 "metric": {
+                  "type": "SUBSCRIBERS_NET_CHANGE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   0,
+                   1,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0,
+                   0
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  0,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  20,
+                  21,
+                  22,
+                  23,
+                  24,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  31,
+                  32,
+                  33,
+                  34,
+                  35,
+                  36,
+                  39,
+                  40,
+                  41,
+                  42,
+                  43,
+                  44,
+                  46,
+                  47,
+                  48,
+                  49,
+                  50,
+                  51,
+                  52,
+                  53,
+                  54,
+                  55,
+                  56,
+                  57,
+                  58,
+                  61,
+                  62,
+                  63,
+                  64,
+                  65,
+                  66,
+                  67,
+                  68,
+                  69,
+                  71,
+                  72,
+                  73,
+                  74,
+                  75,
+                  76,
+                  77,
+                  78,
+                  79,
+                  80,
+                  82,
+                  83,
+                  84,
+                  85,
+                  86,
+                  87,
+                  88,
+                  89,
+                  90,
+                  92,
+                  94,
+                  95,
+                  97,
+                  98,
+                  100,
+                  102,
+                  103,
+                  104,
+                  105,
+                  106,
+                  108,
+                  109,
+                  110,
+                  111,
+                  112,
+                  113,
+                  114,
+                  115,
+                  117,
+                  118,
+                  119,
+                  120,
+                  121,
+                  122,
+                  123,
+                  124,
+                  125,
+                  126,
+                  129,
+                  130,
+                  131,
+                  132,
+                  133,
+                  134,
+                  135,
+                  136,
+                  137,
+                  138,
+                  139,
+                  140,
+                  141,
+                  142,
+                  143,
+                  144,
+                  145,
+                  146,
+                  147,
+                  148,
+                  149,
+                  150,
+                  151,
+                  152,
+                  153,
+                  155,
+                  156,
+                  157,
+                  158,
+                  160,
+                  161,
+                  162,
+                  163,
+                  164,
+                  165,
+                  166,
+                  167,
+                  168,
+                  169,
+                  170,
+                  171,
+                  172,
+                  173,
+                  174,
+                  175,
+                  176,
+                  177,
+                  178,
+                  179,
+                  180,
+                  181,
+                  183,
+                  184,
+                  185,
+                  186,
+                  187,
+                  188,
+                  190,
+                  191,
+                  192,
+                  193,
+                  194,
+                  197,
+                  198,
+                  199,
+                  201,
+                  202,
+                  204,
+                  205,
+                  206,
+                  207,
+                  210,
+                  211,
+                  212,
+                  215,
+                  218,
+                  219,
+                  220,
+                  221,
+                  222,
+                  223,
+                  227,
+                  228,
+                  231,
+                  232,
+                  233,
+                  234,
+                  237,
+                  238,
+                  241,
+                  243,
+                  244,
+                  246,
+                  249,
+                  250,
+                  253,
+                  255,
+                  256,
+                  259,
+                  260,
+                  263,
+                  264,
+                  265,
+                  266,
+                  267,
+                  268,
+                  270,
+                  273,
+                  276,
+                  277,
+                  279,
+                  280,
+                  281,
+                  284,
+                  285,
+                  286,
+                  288,
+                  289,
+                  291,
+                  292,
+                  295,
+                  298,
+                  299,
+                  300,
+                  303,
+                  304,
+                  310,
+                  311,
+                  313,
+                  314,
+                  315,
+                  316,
+                  322,
+                  324,
+                  326,
+                  327,
+                  328,
+                  329,
+                  330,
+                  331,
+                  334,
+                  335
+                 ]
+                },
+                {
+                 "metric": {
+                  "type": "VIDEO_THUMBNAIL_IMPRESSIONS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   2,
+                   3,
+                   3,
+                   1,
+                   4,
+                   1,
+                   4,
+                   2,
+                   2,
+                   6,
+                   7,
+                   1,
+                   1,
+                   1,
+                   1,
+                   3,
+                   10,
+                   3,
+                   8,
+                   7,
+                   1,
+                   1,
+                   3,
+                   5,
+                   2,
+                   1,
+                   9,
+                   2,
+                   2,
+                   1,
+                   1,
+                   6,
+                   1,
+                   1,
+                   4,
+                   2,
+                   3,
+                   5,
+                   1,
+                   3,
+                   6,
+                   2,
+                   2,
+                   1,
+                   3,
+                   6,
+                   2,
+                   8,
+                   9,
+                   7,
+                   4,
+                   12,
+                   3,
+                   5,
+                   3,
+                   4,
+                   1,
+                   5,
+                   7,
+                   13,
+                   15,
+                   7,
+                   1,
+                   1,
+                   1,
+                   4,
+                   3,
+                   3,
+                   5,
+                   4,
+                   4,
+                   2,
+                   7,
+                   2,
+                   1,
+                   2,
+                   2,
+                   1,
+                   3,
+                   3,
+                   9,
+                   2,
+                   1,
+                   2,
+                   4,
+                   2,
+                   7,
+                   3,
+                   1,
+                   5,
+                   2,
+                   0,
+                   1,
+                   8,
+                   2,
+                   2,
+                   4,
+                   2,
+                   3,
+                   4,
+                   10,
+                   1,
+                   1,
+                   3,
+                   2,
+                   4,
+                   6,
+                   6,
+                   1,
+                   2,
+                   3,
+                   5,
+                   2,
+                   7,
+                   3,
+                   2,
+                   4,
+                   2,
+                   2,
+                   4,
+                   1,
+                   6,
+                   7,
+                   6,
+                   3,
+                   4,
+                   2,
+                   4,
+                   7,
+                   2,
+                   1,
+                   4,
+                   1,
+                   1,
+                   2,
+                   2,
+                   6,
+                   5,
+                   1,
+                   4,
+                   1,
+                   2,
+                   3,
+                   3,
+                   1,
+                   2,
+                   2,
+                   2,
+                   2,
+                   2,
+                   1,
+                   3,
+                   1,
+                   2,
+                   1,
+                   2,
+                   1,
+                   1,
+                   3,
+                   7,
+                   1,
+                   1,
+                   3,
+                   1,
+                   2,
+                   3,
+                   1,
+                   1,
+                   2,
+                   2,
+                   1,
+                   1,
+                   3,
+                   3,
+                   1,
+                   1,
+                   1,
+                   1,
+                   3,
+                   4,
+                   5,
+                   6,
+                   1,
+                   1,
+                   2,
+                   2,
+                   2,
+                   2,
+                   1,
+                   4,
+                   11,
+                   5,
+                   5,
+                   3,
+                   6,
+                   0,
+                   7,
+                   8,
+                   7,
+                   1,
+                   4,
+                   5,
+                   3,
+                   2,
+                   4,
+                   2,
+                   2,
+                   4,
+                   9,
+                   5,
+                   7,
+                   10,
+                   7,
+                   26,
+                   6,
+                   6,
+                   13,
+                   10,
+                   11,
+                   5,
+                   8,
+                   11,
+                   6,
+                   10,
+                   9,
+                   9,
+                   13,
+                   6,
+                   8,
+                   12,
+                   7,
+                   8,
+                   22,
+                   30,
+                   5,
+                   20,
+                   11,
+                   9,
+                   13,
+                   17,
+                   22,
+                   17,
+                   16,
+                   11,
+                   10,
+                   15,
+                   14,
+                   8,
+                   17,
+                   14,
+                   7,
+                   6,
+                   8,
+                   2,
+                   3,
+                   8,
+                   8,
+                   4,
+                   8,
+                   10,
+                   3,
+                   7,
+                   12,
+                   6,
+                   9,
+                   4,
+                   7,
+                   7,
+                   12,
+                   9,
+                   6,
+                   12,
+                   16,
+                   11,
+                   16,
+                   18,
+                   7,
+                   22,
+                   24,
+                   7,
+                   5,
+                   23,
+                   9,
+                   19,
+                   3,
+                   6,
+                   11,
+                   14,
+                   13,
+                   20,
+                   12,
+                   22,
+                   12,
+                   13,
+                   9,
+                   8,
+                   8,
+                   10,
+                   5,
+                   11,
+                   4,
+                   8,
+                   13,
+                   15,
+                   9,
+                   12,
+                   10,
+                   9,
+                   3,
+                   7,
+                   13,
+                   19,
+                   11,
+                   6,
+                   14,
+                   4,
+                   15,
+                   15,
+                   31,
+                   11,
+                   10,
+                   9,
+                   10,
+                   12,
+                   9,
+                   10,
+                   5,
+                   8,
+                   4,
+                   8,
+                   6,
+                   4,
+                   11,
+                   17,
+                   3,
+                   5
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_TRAFFIC_SOURCE",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "TRAFFIC_SOURCE_TYPE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      },
+      {
+       "type": "EXTERNAL_WATCH_TIME"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_TRAFFIC_SOURCE",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "TRAFFIC_SOURCE_TYPE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "YT_SEARCH",
+                   "YT_OTHER_PAGE",
+                   "PLAYLIST",
+                   "SHORTS",
+                   "UNKNOWN_MOBILE_OR_DIRECT"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   115,
+                   2,
+                   1,
+                   1,
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "EXTERNAL_WATCH_TIME",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "milliseconds": {
+                  "values": [
+                   1034931,
+                   14551,
+                   7700,
+                   676,
+                   0
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_TRAFFIC_DETAIL",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "TRAFFIC_SOURCE_DETAIL"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": []
+   }
+  },
+  {
+   "endpoint": "analytics/BY_COUNTRY",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "COUNTRY"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      },
+      {
+       "type": "EXTERNAL_WATCH_TIME"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_COUNTRY",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "COUNTRY"
+                 },
+                 "strings": {},
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {}
+                },
+                {
+                 "metric": {
+                  "type": "EXTERNAL_WATCH_TIME",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "milliseconds": {}
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_AGE",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "VIEWER_AGE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "VIEWER_PROMILLE"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "VIEWER_PROMILLE"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_AGE",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "VIEWER_AGE"
+                 },
+                 "enumValues": {},
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "VIEWER_PROMILLE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {}
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_GENDER",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "VIEWER_GENDER"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "VIEWER_PROMILLE"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "VIEWER_PROMILLE"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_GENDER",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "VIEWER_GENDER"
+                 },
+                 "enumValues": {},
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "VIEWER_PROMILLE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {}
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_DEVICE",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "DEVICE_PLATFORM_TYPE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_DEVICE",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "DEVICE_PLATFORM_TYPE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "MOBILE",
+                   "TABLET",
+                   "DESKTOP",
+                   "TV"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   89,
+                   15,
+                   9,
+                   6
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_OS",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "DEVICE_OS_TYPE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_OS",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "DEVICE_OS_TYPE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "ANDROID",
+                   "IOS",
+                   "WINDOWS",
+                   "SMART_TV",
+                   "MACINTOSH",
+                   "CHROME_OS"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   93,
+                   15,
+                   7,
+                   2,
+                   1,
+                   1
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_PLAYBACK_LOCATION",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "PLAYBACK_LOCATION_TYPE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_PLAYBACK_LOCATION",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "PLAYBACK_LOCATION_TYPE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "SHORTS_FEED",
+                   "WATCH"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   111,
+                   8
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_SUBSCRIBED",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "SUBSCRIBED_TO_UPLOADER_STATE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_SUBSCRIBED",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "SUBSCRIBED_TO_UPLOADER_STATE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "NOT_SUBSCRIBED",
+                   "SUBSCRIBED"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   119,
+                   0
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_CONTENT_TYPE",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "CREATOR_CONTENT_TYPE"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "BY_CONTENT_TYPE",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "CREATOR_CONTENT_TYPE"
+                 },
+                 "enumValues": {
+                  "values": [
+                   "SHORTS"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   119
+                  ]
+                 }
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  },
+  {
+   "endpoint": "analytics/BY_HOUR_OF_WEEK",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "HOUR_OF_WEEK"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false
+    }
+   },
+   "body": {
+    "cards": []
+   }
+  },
+  {
+   "endpoint": "analytics/TOP_VIDEOS",
+   "query": {
+    "query": {
+     "dimensions": [
+      {
+       "type": "VIDEO"
+      }
+     ],
+     "metrics": [
+      {
+       "type": "EXTERNAL_VIEWS"
+      },
+      {
+       "type": "VIDEO_THUMBNAIL_IMPRESSIONS"
+      },
+      {
+       "type": "VIDEO_THUMBNAIL_IMPRESSIONS_VTR"
+      },
+      {
+       "type": "AVERAGE_WATCH_PERCENTAGE"
+      }
+     ],
+     "restricts": [
+      {
+       "dimension": {
+        "type": "USER"
+       },
+       "inValues": [
+        "UCdemochannel02xxxxxxxxx"
+       ]
+      }
+     ],
+     "orders": [
+      {
+       "metric": {
+        "type": "EXTERNAL_VIEWS"
+       },
+       "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+      }
+     ],
+     "timeRange": {
+      "dateIdRange": {
+       "inclusiveStart": 20251008,
+       "exclusiveEnd": 20261008
+      }
+     },
+     "currency": "USD",
+     "returnDataInNewFormat": true,
+     "limitedToBatchedData": false,
+     "limit": {
+      "pageSize": 50,
+      "pageOffset": 0
+     }
+    }
+   },
+   "body": {
+    "cards": [
+     {
+      "body": {
+       "basicCard": {
+        "item": {
+         "channelFactsItem": {
+          "channelFactsData": {
+           "results": [
+            {
+             "key": "TOP_VIDEOS",
+             "value": {
+              "resultTable": {
+               "dimensionColumns": [
+                {
+                 "dimension": {
+                  "type": "VIDEO"
+                 },
+                 "strings": {
+                  "values": [
+                   "Ha72oU4HCyA",
+                   "pve7hcewIp4",
+                   "oZzLbVdfwo4",
+                   "DSzbb_WcO-Y",
+                   "-Cem2RdLN7w",
+                   "AmUN58hXXn4",
+                   "P_sDxrwXUUA",
+                   "sh_FYu5e3eE",
+                   "i6D4uQAatgI",
+                   "NS-rlT52JEQ"
+                  ]
+                 },
+                 "columnAnomalies": {}
+                }
+               ],
+               "metricColumns": [
+                {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {
+                  "ids": [
+                   0
+                  ]
+                 },
+                 "counts": {
+                  "values": [
+                   50,
+                   24,
+                   13,
+                   13,
+                   13,
+                   3,
+                   2,
+                   1,
+                   0,
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "VIDEO_THUMBNAIL_IMPRESSIONS",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "counts": {
+                  "values": [
+                   835,
+                   392,
+                   141,
+                   51,
+                   461,
+                   13,
+                   21,
+                   57,
+                   29,
+                   2
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "VIDEO_THUMBNAIL_IMPRESSIONS_VTR",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "percentages": {
+                  "values": [
+                   1.44,
+                   1.28,
+                   2.84,
+                   5.88,
+                   1.3,
+                   0,
+                   4.76,
+                   0,
+                   0,
+                   0
+                  ]
+                 }
+                },
+                {
+                 "metric": {
+                  "type": "AVERAGE_WATCH_PERCENTAGE",
+                  "asPercentagesOfTotal": false,
+                  "includeTotal": false,
+                  "cumulative": false
+                 },
+                 "columnAnomalies": {},
+                 "percentages": {
+                  "values": [
+                   54.1,
+                   90.02,
+                   56.73,
+                   46.36,
+                   28.19,
+                   0,
+                   19.74,
+                   0,
+                   0,
+                   0
+                  ]
+                 },
+                 "undefinedValueIndices": [
+                  5,
+                  7,
+                  8,
+                  9
+                 ]
+                }
+               ],
+               "anomalyContext": [
+                {
+                 "key": 0,
+                 "value": {
+                  "type": "ANALYTICS_ANOMALY_TYPE_NEW_VOD_VIEW_COUNT_EXTERNAL_VIEWS_COUNTING",
+                  "endDate": 1787814000000,
+                  "columns": [
+                   {
+                    "type": "EXTERNAL_VIEWS"
+                   }
+                  ],
+                  "permanence": "ANALYTICS_ANOMALY_PERMANENCE_PERMANENT",
+                  "impact": "ANALYTICS_ANOMALY_IMPACT_INFORMATION"
+                 }
+                }
+               ]
+              }
+             }
+            }
+           ]
+          }
+         }
+        }
+       }
+      },
+      "id": "facts"
+     }
+    ]
+   }
+  }
+ ]
+}

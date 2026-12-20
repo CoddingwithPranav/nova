@@ -1,0 +1,719 @@
+{
+ "captured": "2026-10-07, profile 2, Studio 1.20261002.05.00",
+ "url": "https://studio.youtube.com/youtubei/v1/creator/list_creator_videos",
+ "request": {
+  "filter": {
+   "and": {
+    "operands": [
+     {
+      "channelIdIs": {
+       "value": "UCdemochannel03xxxxxxxxx"
+      }
+     },
+     {
+      "and": {
+       "operands": [
+        {
+         "videoOriginIs": {
+          "value": "VIDEO_ORIGIN_UPLOAD"
+         }
+        },
+        {
+         "not": {
+          "operand": {
+           "contentTypeIs": {
+            "value": "CREATOR_CONTENT_TYPE_SHORTS"
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "not": {
+       "operand": {
+        "tvfilmTypeIs": {
+         "value": "VIDEO_TVFILM_TYPE_MOVIE"
+        }
+       }
+      }
+     },
+     {
+      "not": {
+       "operand": {
+        "tvfilmTypeIs": {
+         "value": "VIDEO_TVFILM_TYPE_EPISODE"
+        }
+       }
+      }
+     },
+     {
+      "not": {
+       "operand": {
+        "tvfilmTypeIs": {
+         "value": "VIDEO_TVFILM_TYPE_EVENT"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  "order": "VIDEO_ORDER_DISPLAY_TIME_DESC",
+  "pageSize": 30,
+  "mask": {
+   "channelId": true,
+   "videoId": true,
+   "lengthSeconds": true,
+   "livestream": {
+    "all": true
+   },
+   "publicLivestream": {
+    "all": true
+   },
+   "origin": true,
+   "premiere": {
+    "all": true
+   },
+   "publicPremiere": {
+    "all": true
+   },
+   "status": true,
+   "thumbnailDetails": {
+    "all": true
+   },
+   "title": true,
+   "draftStatus": true,
+   "downloadUrl": true,
+   "watchUrl": true,
+   "shareUrl": true,
+   "permissions": {
+    "all": true
+   },
+   "features": {
+    "all": true
+   },
+   "collaboration": {
+    "all": true
+   },
+   "timeCreatedSeconds": true,
+   "timePublishedSeconds": true,
+   "privacy": true,
+   "contentOwnershipModelSettings": {
+    "all": true
+   },
+   "contentType": true,
+   "publicShorts": {
+    "all": true
+   },
+   "podcastRssMetadata": {
+    "all": true
+   },
+   "videoLinkageShortsAttribution": {
+    "all": true
+   },
+   "alteredContentSettings": {
+    "all": true
+   },
+   "superfansOnly": {
+    "all": true
+   },
+   "tvfilmMetadata": {
+    "all": true
+   },
+   "videoCreatorExperiment": {
+    "all": true
+   },
+   "responseStatus": {
+    "all": true
+   },
+   "statusDetails": {
+    "all": true
+   },
+   "description": true,
+   "inlineEditProcessingStatus": true,
+   "titleFormattedString": {
+    "all": true
+   },
+   "descriptionDetails": {
+    "all": true
+   },
+   "descriptionFormattedString": {
+    "all": true
+   },
+   "titleDetails": {
+    "all": true
+   },
+   "videoDurationMs": true,
+   "publicMetrics": {
+    "all": true
+   },
+   "audienceRestriction": {
+    "all": true
+   },
+   "releaseInfo": {
+    "all": true
+   },
+   "allRestrictions": {
+    "all": true
+   },
+   "videoResolutions": {
+    "all": true
+   },
+   "monetization": {
+    "all": true
+   },
+   "videoPrechecks": {
+    "all": true
+   },
+   "mfkSettings": {
+    "all": true
+   },
+   "selfCertification": {
+    "all": true
+   },
+   "videoStreamUrl": true,
+   "visibility": {
+    "all": true
+   },
+   "shorts": {
+    "all": true
+   },
+   "thumbnailEditorState": {
+    "all": true
+   },
+   "scheduledPublishingDetails": {
+    "all": true
+   },
+   "privateShare": {
+    "all": true
+   },
+   "sponsorsOnly": {
+    "all": true
+   },
+   "unlistedExpired": true,
+   "videoTrailers": {
+    "all": true
+   },
+   "remix": {
+    "isSource": true
+   },
+   "isPaygated": true,
+   "regionalInfos": {
+    "all": true
+   }
+  },
+  "context": {
+   "client": {
+    "clientName": 62,
+    "clientVersion": "1.20261002.05.00",
+    "hl": "en",
+    "gl": "NP",
+    "experimentsToken": "",
+    "utcOffsetMinutes": 345,
+    "userInterfaceTheme": "USER_INTERFACE_THEME_LIGHT",
+    "screenWidthPoints": 1440,
+    "screenHeightPoints": 900,
+    "screenPixelDensity": 1,
+    "screenDensityFloat": 0.9090909090909091
+   },
+   "request": {
+    "returnLogEntry": true,
+    "internalExperimentFlags": [],
+    "eats": "<scrubbed>",
+    "consistencyTokenJars": [],
+    "sessionInfo": {
+     "token": "<scrubbed>"
+    }
+   },
+   "user": {
+    "delegationContext": {
+     "externalChannelId": "UCdemochannel03xxxxxxxxx",
+     "roleType": {
+      "channelRoleType": "CREATOR_CHANNEL_ROLE_TYPE_OWNER"
+     }
+    },
+    "serializedDelegationContext": "<scrubbed>"
+   },
+   "clickTracking": {
+    "visualElement": {
+     "veType": 46713
+    }
+   },
+   "clientScreenNonce": "<scrubbed>"
+  }
+ },
+ "response": {
+  "responseContext": {
+   "responseId": "<scrubbed>",
+   "webResponseContextExtensionData": {
+    "hasDecorated": true
+   }
+  },
+  "videos": [
+   {
+    "videoId": "demoVid0003",
+    "title": "Learn a Programming Concept in 12 Minutes",
+    "description": "Confused by Object-Oriented Programming OOP in JavaScript? Don\u2019t worry \u2014 in this **12-minute beginner-friendly video**, we break down the **five key OOP concepts**: \n\n- Classes & Objects  \n- Encapsulation  \n- Inheritance  \n- Polymorphism  \n- Abstraction  \n\ud83d\udca1 By the end of this video, you\u2019ll know:  \n- How to create and use classes and objects  \n- How encapsulation keeps your data safe  \n- How inheritance lets you reuse code efficiently  \n- How polymorphism allows the same method to act differently  \n- How abstraction hides complexity and keeps your code clean  \n\nPlus, we\u2019ll show a **mini real-world example** so you see OOP in action!  \n\n\ud83d\udccc Don\u2019t forget to **like, subscribe, and comment** if you want more JavaScript tutorials.  \n\nlink -https://www.notion.so/OOP-Concept-2582f7cb291e8020b4c9cce147d0ecf2?source=copy_link\n\n#JavaScript #OOP #ObjectOrientedProgramming #CodingForBeginners #JSBasics #ProgrammingTutorial",
+    "privacy": "VIDEO_PRIVACY_PRIVATE",
+    "channelId": "UCdemochannel03xxxxxxxxx",
+    "timePublishedSeconds": "0",
+    "thumbnailDetails": {
+     "thumbnails": [
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/default.jpg?sqp=CIDZmdYG-oaymwEkCHgQWvKriqkDGvABAfgB_gmAAtAFigIMCAAQARgxIGUoRzAP&rs=AOn4CLAW1YlDtcPVgC5t-5gdpfrwuFEwoQ",
+       "width": 120,
+       "height": 90
+      },
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/mqdefault.jpg?sqp=CIDZmdYG-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDEgZShHMA8=&rs=AOn4CLDUzy8fxX8KMmvHzQwqFGOL9pP6pw",
+       "width": 320,
+       "height": 180
+      },
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/hqdefault.jpg?sqp=CIDZmdYG-oaymwEmCOADEOgC8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDEgZShHMA8=&rs=AOn4CLCaABNP0y30Ne5YS6K_aFnpwxX1UQ",
+       "width": 480,
+       "height": 360
+      },
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/sddefault.jpg?sqp=CIDZmdYG-oaymwEmCIAFEOAD8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDEgZShHMA8=&rs=AOn4CLBVNqoHs0wuKsq8WPJSv4X4iuSpeQ",
+       "width": 640,
+       "height": 480
+      },
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/hq720.jpg?sqp=CIDZmdYG-oaymwEfCIAKENAFSFXyq4qpAxEIARUAAIhCGAFwAcABBtABAQ==&rs=AOn4CLA7whj65LN_mOdEf5_hzM-MwwjBkg",
+       "width": 1280,
+       "height": 720
+      },
+      {
+       "url": "https://i9.ytimg.com/vi/demoVid0003/maxresdefault.jpg?sqp=CIDZmdYG-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDEgZShHMA8=&rs=AOn4CLBuTotS_cMaecNEgfu7e5dFs0h9PQ",
+       "width": 1920,
+       "height": 1080
+      }
+     ]
+    },
+    "draftStatus": "DRAFT_STATUS_PUBLIC",
+    "permissions": {
+     "overallPermissions": [
+      "CREATOR_VIDEO_PERMISSION_READ",
+      "CREATOR_VIDEO_PERMISSION_WRITE",
+      "CREATOR_VIDEO_PERMISSION_DELETE",
+      "CREATOR_VIDEO_PERMISSION_CAPTIONS_WRITE",
+      "CREATOR_VIDEO_PERMISSION_WATCH",
+      "CREATOR_VIDEO_PERMISSION_BASIC_METADATA_READ",
+      "CREATOR_VIDEO_PERMISSION_ANALYTICS_READ",
+      "CREATOR_VIDEO_PERMISSION_CAPTIONS_READ",
+      "CREATOR_VIDEO_PERMISSION_COMMENT_SETTINGS_WRITE",
+      "CREATOR_VIDEO_PERMISSION_DOWNLOAD",
+      "CREATOR_VIDEO_PERMISSION_RATING_SETTINGS_WRITE",
+      "CREATOR_VIDEO_PERMISSION_MONETIZATION_SETTINGS_READ",
+      "CREATOR_VIDEO_PERMISSION_COMMENT_SETTINGS_READ",
+      "CREATOR_VIDEO_PERMISSION_COMMENTS_READ",
+      "CREATOR_VIDEO_PERMISSION_COMMENTS_MANAGER",
+      "CREATOR_VIDEO_PERMISSION_PRIVACY_STATUS_PRIVATE_WRITE",
+      "CREATOR_VIDEO_PERMISSION_PRIVACY_STATUS_PUBLIC_WRITE",
+      "CREATOR_VIDEO_PERMISSION_ENFORCEMENT_APPELLANT",
+      "CREATOR_VIDEO_PERMISSION_ENFORCEMENT_READER"
+     ]
+    },
+    "lengthSeconds": "755",
+    "timeCreatedSeconds": "1755972741",
+    "status": "VIDEO_STATUS_PROCESSED",
+    "responseStatus": {
+     "statusCode": "CREATOR_ENTITY_STATUS_OK"
+    },
+    "thumbnailEditorState": {
+     "stills": [
+      {
+       "thumbnails": [
+        {
+         "url": "https://i9.ytimg.com/vi_webp/demoVid0003/mq1.webp?sqp=CIDZmdYG-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFYgZShlMA8=&rs=AOn4CLBnZ3O1j5olbj4VgCIRHSFM_vC0vA",
+         "width": 320,
+         "height": 180
+        }
+       ],
+       "externalImageId": "IMLEq7LUwpLQU"
+      },
+      {
+       "thumbnails": [
+        {
+         "url": "https://i9.ytimg.com/vi_webp/demoVid0003/mq2.webp?sqp=CIDZmdYG-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDEgZShHMA8=&rs=AOn4CLBReINhU6cCe_0c5yorxzOMF7YmAg",
+         "width": 320,
+         "height": 180
+        }
+       ],
+       "externalImageId": "IMN9ZoujulXyU"
+      },
+      {
+       "thumbnails": [
+        {
+         "url": "https://i9.ytimg.com/vi_webp/demoVid0003/mq3.webp?sqp=CIDZmdYG-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDIgZShHMA8=&rs=AOn4CLAj5q_BzoTDxDUhmZJ7hPuW6Yi9fA",
+         "width": 320,
+         "height": 180
+        }
+       ],
+       "externalImageId": "IMby1W8zGmqSM"
+      }
+     ],
+     "stillId": 2,
+     "defaultStill": true
+    },
+    "statusDetails": {},
+    "features": {
+     "creativeCommonsLicense": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "rightsManagement": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "customThumbnails": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "playVideo": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "shareVideo": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "editVideo": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "deleteVideo": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "ageGatedUi": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "contentEdit": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "autoAnnotation": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "paygatedVisibility": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "customArtwork": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "tvType": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "regionalAvailability": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "genreInfo": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "episodeInfo": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "releaseTime": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "primetimeAnalytics": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "broadcastStreamSettings": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     },
+     "sphericalSetting": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "titleAndDescription": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "captionSettings": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "recordingDate": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "remixSettings": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "sponsorsOnlyVisibility": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "videoProductTagging": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "creatorMusicLicensing": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "shortsAdsMonetization": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "automatedDubbing": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "metadataExperiment": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "multiTrackAudio": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "autoDubDefaultOn": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "collaboration": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "localizedThumbnails": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "highlightSuggestions": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "fileAttachment": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED"
+     },
+     "askStudio": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "audioToVideoHighlightSuggestions": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "outlineSuggestions": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "shortsHighlightSuggestions": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "smartDrafts": {
+      "status": "CREATOR_FEATURE_STATUS_ENABLED"
+     },
+     "creatorVideoExperiment": {
+      "status": "CREATOR_FEATURE_STATUS_DISABLED",
+      "statusDetails": "CREATOR_FEATURE_STATUS_DETAILS_NOT_APPLICABLE"
+     }
+    },
+    "downloadUrl": "<scrubbed>",
+    "watchUrl": "https://www.youtube.com/watch?v=demoVid0003",
+    "monetization": {
+     "adMonetization": {
+      "userSetMonetization": "VIDEO_USER_SET_MONETIZATION_OFF",
+      "effectiveStatus": "VIDEO_MONETIZING_STATUS_NOT_MONETIZING_CHANNEL_NOT_MONETIZING"
+     }
+    },
+    "visibility": {
+     "effectiveStatus": "VIDEO_VISIBILITY_STATUS_DRAFT",
+     "userSetVisibility": "VIDEO_USER_SET_VISIBILITY_DRAFT",
+     "userInflictedVisibility": "VIDEO_USER_INFLICTED_VISIBILITY_UNSPECIFIED",
+     "effectiveVisibility": "VIDEO_EFFECTIVE_VISIBILITY_USER_CONFIG"
+    },
+    "origin": "VIDEO_ORIGIN_UPLOAD",
+    "inlineEditProcessingStatus": "VIDEO_PROCESSING_STATUS_UNEDITED",
+    "sponsorsOnly": {
+     "isSponsorsOnly": false,
+     "minTierRankId": ""
+    },
+    "unlistedExpired": false,
+    "videoStreamUrl": "<scrubbed>",
+    "videoDurationMs": 754120,
+    "audienceRestriction": {
+     "selfRating": "VIDEO_TARGETED_AUDIENCE_ALL",
+     "systemRating": "VIDEO_TARGETED_AUDIENCE_UNKNOWN",
+     "overrideEnabled": true,
+     "effectiveRating": "VIDEO_TARGETED_AUDIENCE_ALL",
+     "imposer": "VIDEO_TARGETED_AUDIENCE_IMPOSER_SELF"
+    },
+    "titleFormattedString": {
+     "runs": [
+      {
+       "text": "Learn a Programming Concept in 12 Minutes"
+      }
+     ]
+    },
+    "descriptionFormattedString": {
+     "runs": [
+      {
+       "text": "Confused by Object-Oriented Programming OOP in JavaScript? Don\u2019t worry \u2014 in this **12-minute beginner-friendly video**, we break down the **five key OOP concepts**: \n\n- Classes & Objects  \n- Encapsulation  \n- Inheritance  \n- Polymorphism  \n- Abstraction  \n\ud83d\udca1 By the end of this video, you\u2019ll know:  \n- How to create and use classes and objects  \n- How encapsulation keeps your data safe  \n- How inheritance lets you reuse code efficiently  \n- How polymorphism allows the same method to act differently  \n- How abstraction hides complexity and keeps your code clean  \n\nPlus, we\u2019ll show a **mini real-world example** so you see OOP in action!  \n\n\ud83d\udccc Don\u2019t forget to **like, subscribe, and comment** if you want more JavaScript tutorials.  \n\nlink -https://www.notion.so/OOP-Concept-2582f7cb291e8020b4c9cce147d0ecf2?source=copy_link\n\n"
+      },
+      {
+       "text": "#JavaScript"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "#OOP"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "#ObjectOrientedProgramming"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "#CodingForBeginners"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "#JSBasics"
+      },
+      {
+       "text": " "
+      },
+      {
+       "text": "#ProgrammingTutorial"
+      }
+     ]
+    },
+    "allRestrictions": {
+     "summary": {
+      "severity": "VIDEO_RESTRICTIONS_SEVERITY_UNSPECIFIED"
+     }
+    },
+    "videoResolutions": {
+     "statusSd": "RESOLUTION_STATUS_DONE",
+     "statusHd": "RESOLUTION_STATUS_DONE",
+     "status4k": "RESOLUTION_STATUS_UNKNOWN",
+     "status2k": "RESOLUTION_STATUS_UNKNOWN"
+    },
+    "videoPrechecks": {
+     "copyrightPrechecksDone": true,
+     "brandSafetyPrechecksDone": true,
+     "videoUploadChecksMonetized": {
+      "checksSummary": {
+       "status": "UPLOAD_CHECKS_DATA_SUMMARY_STATUS_COMPLETED"
+      },
+      "copyrightCheck": {
+       "checkStatus": "UPLOAD_CHECKS_DATA_COPYRIGHT_STATUS_COMPLETED"
+      },
+      "adSuitabilityCheck": {
+       "checkStatus": "UPLOAD_CHECKS_DATA_AD_SUITABILITY_STATUS_CHANNEL_NOT_MONETIZED"
+      }
+     },
+     "videoUploadChecksNotMonetized": {
+      "checksSummary": {
+       "status": "UPLOAD_CHECKS_DATA_SUMMARY_STATUS_COMPLETED"
+      },
+      "copyrightCheck": {
+       "checkStatus": "UPLOAD_CHECKS_DATA_COPYRIGHT_STATUS_COMPLETED"
+      },
+      "adSuitabilityCheck": {
+       "checkStatus": "UPLOAD_CHECKS_DATA_AD_SUITABILITY_STATUS_CHANNEL_NOT_MONETIZED"
+      }
+     }
+    },
+    "privateShare": {},
+    "mfkSettings": {
+     "mfkByCreator": "VIDEO_MADE_FOR_KIDS_NOT_MFK",
+     "mfkWithoutCreatorInput": "VIDEO_MADE_FOR_KIDS_UNKNOWN",
+     "overrideEnabled": true,
+     "effectiveMfk": "VIDEO_MADE_FOR_KIDS_NOT_MFK",
+     "imposer": "VIDEO_MADE_FOR_KIDS_IMPOSER_SELF"
+    },
+    "publicShorts": {
+     "isShortsRenderable": false
+    },
+    "remix": {
+     "remixSourceOptionEligibility": "REMIX_SOURCE_OPTION_ELIGIBILITY_ELIGIBLE",
+     "isSource": false,
+     "remixSourceShorts": "REMIX_SOURCE_SHORTS_NOT_SHORT"
+    },
+    "contentOwnershipModelSettings": {
+     "isOffNetworkUpload": false
+    },
+    "publicMetrics": {
+     "commentCount": "0",
+     "likeCount": "0",
+     "externalViewCount": "0"
+    },
+    "shorts": {
+     "isShortsRenderable": false
+    },
+    "shareUrl": "https://youtu.be/demoVid0003",
+    "contentType": "CREATOR_CONTENT_TYPE_VIDEO_ON_DEMAND",
+    "isPaygated": false,
+    "descriptionDetails": {
+     "segments": {
+      "textSegments": [
+       {
+        "text": "Confused by Object-Oriented Programming OOP in JavaScript? Don\u2019t worry \u2014 in this **12-minute beginner-friendly video**, we break down the **five key OOP concepts**: \n\n- Classes & Objects  \n- Encapsulation  \n- Inheritance  \n- Polymorphism  \n- Abstraction  \n\ud83d\udca1 By the end of this video, you\u2019ll know:  \n- How to create and use classes and objects  \n- How encapsulation keeps your data safe  \n- How inheritance lets you reuse code efficiently  \n- How polymorphism allows the same method to act differently  \n- How abstraction hides complexity and keeps your code clean  \n\nPlus, we\u2019ll show a **mini real-world example** so you see OOP in action!  \n\n\ud83d\udccc Don\u2019t forget to **like, subscribe, and comment** if you want more JavaScript tutorials.  \n\nlink -https://www.notion.so/OOP-Concept-2582f7cb291e8020b4c9cce147d0ecf2?source=copy_link\n\n"
+       },
+       {
+        "text": "#JavaScript",
+        "hashtag": {
+         "hashtagId": "javascript"
+        }
+       },
+       {
+        "text": " "
+       },
+       {
+        "text": "#OOP",
+        "hashtag": {
+         "hashtagId": "oop"
+        }
+       },
+       {
+        "text": " "
+       },
+       {
+        "text": "#ObjectOrientedProgramming",
+        "hashtag": {
+         "hashtagId": "objectorientedprogramming"
+        }
+       },
+       {
+        "text": " "
+       },
+       {
+        "text": "#CodingForBeginners",
+        "hashtag": {
+         "hashtagId": "codingforbeginners"
+        }
+       },
+       {
+        "text": " "
+       },
+       {
+        "text": "#JSBasics",
+        "hashtag": {
+         "hashtagId": "jsbasics"
+        }
+       },
+       {
+        "text": " "
+       },
+       {
+        "text": "#ProgrammingTutorial",
+        "hashtag": {
+         "hashtagId": "programmingtutorial"
+        }
+       }
+      ]
+     }
+    },
+    "tvfilmMetadata": {},
+    "collaboration": {
+     "serializedShareEntity": "GhhVQ1V4aTYwOWRSeTBsam5mN3RBOU1lS3f6AQIIAQ%3D%3D"
+    },
+    "videoCreatorExperiment": {},
+    "superfansOnly": {
+     "isSuperfansOnly": false
+    }
+   }
+  ],
+  "videosTotalSize": {
+   "size": "1",
+   "accuracy": "ACCURACY_EXACT",
+   "achievedTotalSizeAccuracy": "CREATOR_ACHIEVED_TOTAL_SIZE_ACCURACY_EXACT"
+  }
+ }
+}

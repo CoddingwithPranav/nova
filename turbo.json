@@ -1,0 +1,104 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  // Must stay above the number of packages with a `dev` script: `turbo run dev`
+  // refuses to start otherwise, and every tool package adds a persistent
+  // `tsc --watch`. Raised with headroom so adding a tool is one line, not two.
+  //
+  // This is also why tools are grouped by domain rather than one package per
+  // tool: the content pipeline adds around twenty tools, and twenty more watch
+  // processes on a small machine is real memory for no benefit. Seven domain
+  // packages carry them instead, and each tool is still its own
+  // `ToolDefinition`, its own registry line and its own node.
+  "concurrency": "72",
+  "globalDependencies": [
+    ".env"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "CREDENTIAL_MASTER_KEYS",
+    "ARTIFACT_MAX_BYTES",
+    "HTTP_ALLOW_PRIVATE_NETWORKS",
+    "HTTP_ALLOWED_HOSTS",
+    "BROWSER_EXECUTABLE_PATH",
+    "BROWSER_IDLE_MS",
+    "BROWSER_MAX_LIFETIME_MS",
+    "DATABASE_URL",
+    "REDIS_URL",
+    "API_URL",
+    "API_PORT",
+    "STORAGE_ROOT",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "NEXT_PUBLIC_API_URL",
+    "EXPO_PUBLIC_API_URL",
+    "RESOURCE_CPU_CORES",
+    "RESOURCE_MEMORY_MB",
+    "RESOURCE_VRAM_MB",
+    "RESOURCE_GPU_SLOTS",
+    "WORKER_CONCURRENCY",
+    "APIWRAPPER_POLL_INTERVAL_MS",
+    "POSTGRES_PASSWORD",
+    "FFMPEG_PATH",
+    "HOMELAB_API_KEY",
+    "SIGNUP_ENABLED",
+    "CORS_ORIGIN",
+    "OPEN_METEO_GEOCODING_URL",
+    "OPEN_METEO_FORECAST_URL",
+    "STORAGE_PROVIDER",
+    "S3_ENDPOINT",
+    "S3_BUCKET",
+    "S3_ACCESS_KEY_ID",
+    "S3_SECRET_ACCESS_KEY",
+    "S3_FORCE_PATH_STYLE",
+    "S3_TEST_ENDPOINT",
+    "S3_TEST_BUCKET",
+    "S3_TEST_REGION",
+    "S3_TEST_ACCESS_KEY_ID",
+    "S3_TEST_SECRET_ACCESS_KEY",
+    "S3_REGION"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "dev": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false,
+      "persistent": true
+    },
+    "typecheck": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
+    "clean": {
+      "cache": false
+    },
+    "db:generate": {
+      "cache": false
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/generate",
+    "body": {
+      "prompt": "Reply with the single word PONG and nothing else.",
+      "model": "gemini-flash"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "152",
+      "content-type": "application/json"
+    },
+    "body": {
+      "text": "PONG",
+      "model": "gemini-flash",
+      "thoughts": null,
+      "metadata": [
+        "c_91c6c81cf5d8dd1a",
+        "r_204471d11792498e"
+      ],
+      "assets": [],
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 5514,
+  "recordedAt": "2026-09-10T22:00:53.047Z"
+}

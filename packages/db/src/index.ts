@@ -1,0 +1,46 @@
+export { createPrismaClient, type PrismaFactoryOptions } from './client.js';
+export { PrismaClient, Prisma } from '../generated/client/client.js';
+export type {
+  User,
+  Session,
+  Account,
+  Verification,
+  ApiKey,
+  Tool,
+  Job,
+  JobEvent,
+  Artifact,
+  SystemSample,
+  Workflow,
+  WorkflowVersion,
+  WorkflowRun,
+  NodeRun,
+  ResourceLease,
+  Credential,
+  WebhookEndpoint,
+  WorkflowSchedule,
+  PublishedPost,
+  PostMetricSnapshot,
+  AccountMetricSnapshot,
+  AntigravityConversation,
+  AntigravityMessage,
+  NodeMemory,
+  LabSetting,
+} from '../generated/client/client.js';
+// Enums are re-exported by the generated client and are runtime values.
+export {
+  JobStatus,
+  JobEventLevel,
+  ArtifactKind,
+  ToolHealthStatus,
+  WorkflowRunStatus,
+  WorkflowTrigger,
+  NodeRunStatus,
+  CredentialStatus,
+  ScheduleKind,
+  WebhookAuthMode,
+  WebhookResponseMode,
+  SocialPlatform,
+  PostKind,
+} from '../generated/client/client.js';
+export { ideaTitlesHeld, lastIdeaAttempt, queueIdeaResearch } from './ideas.js';

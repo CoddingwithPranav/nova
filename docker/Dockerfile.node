@@ -1,0 +1,102 @@
+# syntax=docker/dockerfile:1.7-labs
+#
+# Shared build for the two Node services (API and worker).
+#
+# Node 24 LTS, not 25: Prisma supports 20.19+, 22.12+, and 24.x only.
+# The service to run is chosen at the end via the APP build argument.
+#
+# Debian slim rather than Alpine, for glibc. Alpine has both `chromium` and
+# `ffmpeg` in its repos, so that is not the reason; the reason is `sharp`
+# (tools/media), which resolves a different optional package per libc, and
+# musl arm64 prebuilds are the thinnest corner of that matrix. glibc is the
+# lower-risk target for a machine nobody is sitting in front of. Revisit if
+# image size starts to matter more than that.
+#
+# Either base has to install a real `ffmpeg`, because the runtime stage's
+# `pnpm install --prod --ignore-scripts` suppresses `ffmpeg-static`'s
+# postinstall downloader — without it the media tools ship with no encoder.
+FROM node:24-bookworm-slim AS base
+RUN corepack enable && corepack prepare pnpm@11.24.0 --activate
+WORKDIR /repo
+ENV CI=true
+
+# `yt-dlp-exec`'s preinstall script (tools/reels) runs the literal `python`
+# binary as a sanity gate before it is let install — a leftover from an older
+# release; the postinstall itself downloads a self-contained yt-dlp binary
+# that needs no Python at runtime. Debian ships only `python3` by default;
+# `python-is-python3` is what provides the unversioned `python` this check
+# wants. Nothing here reads `python` otherwise.
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y python-is-python3 \
+ && rm -rf /var/lib/apt/lists/*
+
+# ─── Dependencies ────────────────────────────────────────────────────────────
+# Manifests only, so a source edit does not invalidate the install layer.
+#
+# `COPY --parents` with a glob rather than one line per workspace package: the
+# hand-written list this replaced named ten packages out of roughly forty and
+# had been stale for months, which made `--frozen-lockfile` fail and the
+# production image unbuildable. A glob cannot go stale.
+FROM base AS deps
+COPY --parents \
+     package.json pnpm-lock.yaml pnpm-workspace.yaml \
+     apps/*/package.json packages/*/package.json tools/*/package.json \
+     ./
+RUN pnpm install --frozen-lockfile
+
+# ─── Build ───────────────────────────────────────────────────────────────────
+FROM deps AS build
+COPY . .
+# prisma.config.ts resolves DATABASE_URL strictly at load. Code generation does
+# not connect to anything, so a placeholder satisfies it; the real URL is
+# supplied at runtime. This ENV does not reach the runtime stage.
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
+# A ceiling on each build's Node heap, and one turbo task at a time. The box
+# builds while the whole lab is running on it — 12 GB, two cores — and an
+# uncapped Next build beside a tsc of every package took it into swap until
+# sshd stopped answering (2026-09-25: 45 minutes unreachable, a console
+# reboot). Slower, and it finishes.
+ENV NODE_OPTIONS=--max-old-space-size=2048
+# Turbo's cache in a BuildKit cache mount, so a deploy recompiles only the
+# packages whose sources changed. `COPY . .` above invalidates this layer on
+# every commit, and without the mount that meant `tsc` over all forty-odd
+# packages every time — four minutes of the deploy, for a one-file change.
+RUN --mount=type=cache,id=homelab-turbo,target=/repo/.turbo/cache,sharing=locked \
+    pnpm --filter @homelab/db generate \
+ && pnpm turbo build --concurrency=2 --filter=@homelab/api --filter=@homelab/worker
+
+# ─── Runtime ─────────────────────────────────────────────────────────────────
+FROM base AS runtime
+ENV NODE_ENV=production
+
+# ffmpeg for the media tools, chromium for the screenshot and PDF nodes. Both
+# are found through an explicit path rather than a search, so the tools cannot
+# silently pick up something else. `playwright-core` drives this binary; the
+# full `playwright` package would download its own ~450 MB bundle.
+#
+# Noto core is for burned-in captions: libass draws whatever fontconfig finds,
+# and a slim image finds nothing — Hindi captions came out as boxes. Core
+# carries Devanagari alongside Latin; the full metapackage is ten times larger.
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y ffmpeg chromium ca-certificates fontconfig fonts-noto-core \
+ && rm -rf /var/lib/apt/lists/*
+ENV FFMPEG_PATH=/usr/bin/ffmpeg \
+    BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
+
+COPY --from=build /repo /repo
+# Drop dev dependencies once everything is compiled.
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+
+# Created here, owned by `node`, so the named volume Docker mounts over it
+# inherits that ownership. A volume mounted onto a path that does not exist is
+# created root-owned, and Nova's embedder could not write its weights.
+RUN mkdir -p /var/lib/homelab/embeddings /var/lib/homelab/models && chown -R node:node /var/lib/homelab
+
+USER node
+# Last, not first. Every layer after an `ARG` is keyed on its value, so with
+# APP at the top the API and the worker each ran their own apt install, repo
+# copy and prod install — three identical minutes, twice, and twice the build
+# cache. Here the two images share every layer but this one.
+ARG APP=api
+ENV APP=${APP}
+CMD ["sh", "-c", "node apps/${APP}/dist/main.js"]

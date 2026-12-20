@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Merged into the app's manifest by Gradle. -->
+  <application>
+    <!-- The animated orb and brain widgets (frames flipped by a ViewFlipper). -->
+    <receiver android:name="expo.modules.novawidgets.NovaOrbWidget" android:exported="true" android:label="Nova">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nova_orb_widget_info" />
+    </receiver>
+    <receiver android:name="expo.modules.novawidgets.NovaBrainWidget" android:exported="true" android:label="Nova's brain">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nova_brain_widget_info" />
+    </receiver>
+    <!--
+      Serves the widgets' frames to the launcher by URI. A frame sent inside the
+      update itself counts against the 1 MB binder limit, and thirty of them do
+      not fit. Read-only, and only the widget frame files.
+    -->
+    <provider
+      android:name="expo.modules.novawidgets.WidgetFramesProvider"
+      android:authorities="${applicationId}.novawidgetframes"
+      android:exported="true" />
+  </application>
+</manifest>

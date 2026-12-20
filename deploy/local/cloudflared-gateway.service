@@ -1,0 +1,21 @@
+# Cloudflare Tunnel carrying inbound API traffic to the local gateway.
+#
+# A user unit for the same reason homelab-gateway.service is: its credentials live
+# in ~/.cloudflared, and the two have the same lifetime. It does not depend on
+# the gateway being up — cloudflared retries the origin, and a tunnel that
+# stays connected while the gateway restarts is what makes the hostname stable.
+[Unit]
+Description=Cloudflare Tunnel for the desktop AI gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# `--no-autoupdate`: an unattended binary swap under a running tunnel is not
+# something a lab wants to debug at 2am. Upgrade it deliberately instead.
+ExecStart=/usr/bin/cloudflared --no-autoupdate --config %h/.cloudflared/config.yml tunnel run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

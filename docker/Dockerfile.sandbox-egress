@@ -1,0 +1,11 @@
+# The sandboxes' only way out: an HTTP proxy that forwards to public addresses
+# only (docker/sandbox-egress/proxy.mjs). No socket, no root, no dependencies.
+FROM node:24-bookworm-slim
+
+WORKDIR /app
+COPY docker/sandbox-egress/proxy.mjs ./proxy.mjs
+USER node
+ENV NODE_ENV=production PORT=3128
+EXPOSE 3128
+
+CMD ["node", "proxy.mjs"]

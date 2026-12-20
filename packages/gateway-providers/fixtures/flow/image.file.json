@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/flow/files/70cdac43ea5a413eae4c811c1a74c0bc.jpeg",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "759996",
+      "content-type": "image/jpeg"
+    },
+    "body": {
+      "bytes": 759996,
+      "contentType": "image/jpeg"
+    }
+  },
+  "durationMs": 2,
+  "recordedAt": "2026-09-10T22:01:53.460Z"
+}

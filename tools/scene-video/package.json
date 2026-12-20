@@ -1,0 +1,46 @@
+{
+  "name": "@homelab/tool-scene-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "remotion"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc --watch -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@homelab/antigravity": "workspace:*",
+    "@homelab/browser": "workspace:*",
+    "@homelab/shared": "workspace:*",
+    "@homelab/tool-sdk": "workspace:*",
+    "@remotion/bundler": "4.0.523",
+    "@remotion/renderer": "4.0.523",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.523",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@homelab/config": "workspace:*",
+    "@types/node": "26.3.0",
+    "@types/react": "19.2.2",
+    "eslint": "10.9.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/files/20260911034632_c67079623d_image.jpg",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "2572540",
+      "content-type": "image/jpeg"
+    },
+    "body": {
+      "bytes": 2572540,
+      "contentType": "image/jpeg"
+    }
+  },
+  "durationMs": 7,
+  "recordedAt": "2026-09-10T22:01:42.069Z"
+}

@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/chatgpt/v1/conversations",
+    "body": {
+      "system": "Answer in five words or fewer."
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-length": "249",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "conv_cdcf7558807040d5a5de0bfab8b5bc17",
+      "object": "conversation",
+      "provider": "chatgpt",
+      "title": null,
+      "model": null,
+      "system": "Answer in five words or fewer.",
+      "created": 1789077677.0533185,
+      "updated": 1789077677.0533185,
+      "message_count": 0,
+      "messages": []
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:01:17.054Z"
+}

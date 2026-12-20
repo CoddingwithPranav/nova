@@ -1,0 +1,45 @@
+{
+  "name": "@homelab/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@homelab/antigravity": "workspace:*",
+    "@homelab/gateway-providers": "workspace:*",
+    "@homelab/approval-providers": "workspace:*",
+    "@homelab/browser": "workspace:*",
+    "@homelab/credentials": "workspace:*",
+    "@homelab/db": "workspace:*",
+    "@homelab/http-client": "workspace:*",
+    "@homelab/queue": "workspace:*",
+    "@homelab/scheduler": "workspace:*",
+    "@homelab/shared": "workspace:*",
+    "@homelab/storage": "workspace:*",
+    "@homelab/tool-media": "workspace:*",
+    "@homelab/tool-registry": "workspace:*",
+    "@homelab/tool-sdk": "workspace:*",
+    "@homelab/workflow-engine": "workspace:*",
+    "bullmq": "6.2.1",
+    "discord.js": "14.27.0",
+    "execa": "10.0.1",
+    "ioredis": "6.0.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@homelab/config": "workspace:*",
+    "@types/node": "26.3.0",
+    "eslint": "10.9.1",
+    "tsx": "4.23.12",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

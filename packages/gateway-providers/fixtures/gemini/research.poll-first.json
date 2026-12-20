@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "180",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": "running",
+      "model": "gemini-pro",
+      "title": null,
+      "eta": null,
+      "report": null,
+      "sources": [],
+      "error": null,
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:04:01.881Z"
+}

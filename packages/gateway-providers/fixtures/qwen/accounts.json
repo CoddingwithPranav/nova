@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/qwen/v1/accounts",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-length": "22",
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Not Found"
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:00:47.529Z"
+}

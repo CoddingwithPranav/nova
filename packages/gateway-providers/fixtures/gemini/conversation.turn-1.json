@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/chat/completions",
+    "body": {
+      "conversation_id": "conv_3370c62dac384dcba7c09215c61c86a7",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My name is Asha. Remember it."
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "533",
+      "content-type": "application/json",
+      "x-conversation-id": "conv_3370c62dac384dcba7c09215c61c86a7"
+    },
+    "body": {
+      "id": "chatcmpl-86077bde55c645798b66de460a031a2b",
+      "object": "chat.completion",
+      "created": 1789077656,
+      "model": "gemini-flash",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Understood, Asha. I will.",
+            "refusal": null
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 8,
+        "completion_tokens": 7,
+        "total_tokens": 15,
+        "estimated": true
+      },
+      "system_fingerprint": null,
+      "provider": "gemini",
+      "account": "utsj5yh1-profile-2",
+      "conversation_id": "conv_3370c62dac384dcba7c09215c61c86a7",
+      "history_truncated": 0,
+      "links": [],
+      "images": []
+    }
+  },
+  "durationMs": 4160,
+  "recordedAt": "2026-09-10T22:01:01.039Z"
+}

@@ -1,0 +1,58 @@
+# Public demo overlay (nova-demo.example.com). Use with the main file, and
+# start only the services a demo runs:
+#
+#   docker compose -p nova-demo -f docker/compose.yml -f docker/compose.demo.yml \
+#     up -d --build postgres redis migrate registry-sync api worker gateway dashboard
+#
+# Not started: sandboxer, sandbox-egress, sandbox-image (coding agents),
+# housekeeper (holds the Docker socket), kokoro, stt, piper (speech), and
+# MinIO: its images are no longer published, so a demo keeps artifacts on local
+# disk (STORAGE_PROVIDER=local in .env) in the shared `artifacts` volume. The
+# volume is mounted at /var/lib/homelab, which the image owns as `node`, so the
+# first mount copies that ownership in.
+# DEMO_MODE, DEMO_EMAIL, DEMO_PASSWORD and DEMO_OPERATOR_EMAIL come from .env;
+# see scripts/demo/README.md.
+x-local-storage: &local-storage
+  STORAGE_PROVIDER: local
+  STORAGE_ROOT: /var/lib/homelab/storage
+
+services:
+  api:
+    security_opt: ["no-new-privileges:true"]
+    environment: *local-storage
+    volumes:
+      - artifacts:/var/lib/homelab
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+  worker:
+    mem_limit: 2g
+    memswap_limit: 2g
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      <<: *local-storage
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    volumes:
+      - artifacts:/var/lib/homelab
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+  registry-sync:
+    environment: *local-storage
+  gateway:
+    # One browser at a time: the demo shares a 2-core box with other sites.
+    mem_limit: 3500m
+    memswap_limit: 3500m
+    environment:
+      MAX_BROWSERS: ${GATEWAY_MAX_BROWSERS:-1}
+      LAUNCH_HEADROOM_MB: ${GATEWAY_LAUNCH_HEADROOM_MB:-1200}
+  dashboard:
+    build:
+      args:
+        NEXT_PUBLIC_DEMO_MODE: "true"
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  artifacts:

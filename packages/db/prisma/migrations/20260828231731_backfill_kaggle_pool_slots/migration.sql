@@ -1,0 +1,12 @@
+-- Existing Kaggle credentials predate the pool and took the column default of
+-- zero, which reads as "out of rotation" — so every Kaggle node would refuse
+-- to run against an account that had worked the day before.
+--
+-- One slot each restores exactly the previous behaviour: before pools, the
+-- three Kaggle tools declared `concurrency: 1` and the lab ran one generation
+-- at a time. An operator raises it, or adds a second account, deliberately.
+--
+-- Only 'kaggle' is listed because it is the only pooled type in the catalogue
+-- (`pooled: true` in packages/shared/src/credential.ts). A type added later
+-- gets its default from the vault on create and needs no backfill.
+UPDATE "credential" SET "poolSlots" = 1 WHERE "type" = 'kaggle' AND "poolSlots" = 0;

@@ -1,0 +1,93 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "8616",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": "completed",
+      "model": "gemini-pro",
+      "title": "2026 EU Battery Passport Rules",
+      "eta": "Ready in a few mins",
+      "report": "# Structural and Regulatory Developments in the EU Battery Passport Framework in 2026\n\nIn 2026, the regulatory framework for the EU Digital Battery Passport transitioned from theoretical planning to binding operational infrastructure, anchored by the activation of critical provisions within the EU Battery Regulation (Regulation (EU) 2023/1542) [cite: 1]. The most immediate market impact occurred on August 18, 2026, when Article 13 mandated that all batteries placed on the EU market must display standardized physical labels—detailing capacity, chemistry, and hazardous substances—alongside a permanent, indelible QR code [cite: 1, 2]. This physical QR code acts as the foundational data carrier required to access the forthcoming digital passport for electric vehicle (EV), light means of transport (LMT), and industrial batteries above 2 kWh, which becomes strictly enforced in February 2027 [cite: 1, 3, 4]. The backend digital architecture supporting these passports also materialized in 2026; following the May publication of six harmonized CEN/CENELEC JTC 24 standards defining data exchange and API protocols, the central EU Digital Product Passport (DPP) Registry went live on July 20, 2026 [cite: 5]. Formalized through Implementing Regulation (EU) 2026/1778, this registry launch allowed economic operators to begin organizational enrollment and test interoperability via the newly introduced BatteryPass-Ready public test environment [cite: 5]. Additionally, environmental reporting obligations expanded significantly, as lifecycle carbon footprint declarations became mandatory for rechargeable industrial batteries over 2 kWh on February 18, 2026, aligning them with the compliance requirements established for EV batteries the previous year [cite: 6, 7].\n\n| 2026 Date | Regulatory Milestone | Operational Impact |\n| :--- | :--- | :--- |\n| **Feb 18** | Carbon Footprint Extension | Mandatory declarations required for industrial batteries >2 kWh [cite: 6, 7]. |\n| **May** | JTC 24 Standards Published | Six technical standards (e.g., EN 18216) established for DPP data exchange [cite: 5]. |\n| **Jul 14** | Removability Delegated Act | Exemptions expanded to eight product categories, including wearables [cite: 8, 9]. |\n| **Jul 20** | EU DPP Registry Launch | Central registry went live for organizational enrollment [cite: 5]. |\n| **Aug 18** | Article 13 Labelling & QR | Mandatory physical labels and QR codes for all batteries on the EU market [cite: 1]. |\n| **Aug 21** | EC Guidance Update | 71 specific data points officially defined for the 2027 passport [cite: 10]. |\n\nBeyond the deployment of physical data carriers and centralized registries, 2026 introduced critical refinements to the compliance specifications and data models that govern the battery passport. To eliminate widespread industry ambiguity regarding the passport's required contents, the European Commission published updated implementation guidance on August 21, 2026, which explicitly defined 71 mandatory, optional, and conditional data points mapping to product engineering, supply chain transparency, and battery management system telemetry [cite: 10]. Product design requirements were concurrently adjusted on July 14, 2026, when the Commission adopted a delegated act that expanded end-user battery removability exemptions from two to eight categories, significantly altering design constraints for sealed wearable devices, ATEX-certified products, and electric toys [cite: 8, 9]. Furthermore, economic operators were forced to realign their corporate compliance strategies following the implementation of Regulation (EU) 2025/1561, which officially postponed the rigorous supply chain due diligence requirements for critical raw materials to August 18, 2027 [cite: 1, 11, 12]. This strategic delay effectively decoupled upstream raw material traceability audits from the immediate 2026 labeling and 2027 passport rollout, allowing manufacturers to focus their 2026 engineering efforts entirely on building the structured, API-driven data architectures required to link localized battery lifecycle data to the central EU registry [cite: 1, 11, 13].\n\n## Sources\n\n1. [EU Battery Regulation Labelling 2026: Capacity, Chemistry and](https://www.certivo.com/blog-details/eu-battery-regulation-labelling-2026-capacity-chemistry-and-hazardous-substance-rules)\n2. [EU Battery Regulation 2026: What Retailers Must Know](https://www.impala-services.com/blog/eu-battery-regulation-technical-documentation-retailers)\n3. [EU Battery Passport Guide — Requirements, Timeline & Compliance](https://dpp-tool.com/en/guide/battery-passport/)\n4. [18 August 2026 and the EU Battery Regulation - Pryor Marking](https://www.pryormarking.com/18-august-2026-and-the-eu-battery-regulation/)\n5. [EU Battery Passport: Standards & Test Environment Live (2026)](https://passportcraft.com/insights/eu-battery-passport-test-environment)\n6. [EU Battery Regulation Carbon Footprint Declarations | Below280](https://below280.com/service/eu-battery-regulations-lca/)\n7. [EU Battery Regulation 2026: Compliance Deadlines Ahead](https://www.greenli-ion.com/post/eu-battery-regulation-2026-compliance-deadlines)\n8. [EU Batteries Regulation 2027: Removability and Exemptions](https://ecocomply.ai/blog/eu-batteries-regulation-removability-2027)\n9. [Removability and replaceability of batteries: new partial exemptions](https://prodlaw.eu/2026/07/removability-and-replaceability-of-batteries-european-commission-adopts-act-to-add-new-products-to-list-of-partial-exemptions/)\n10. [Battery Passport 2027: Complete Compliance Guide (71 Data Points)](https://www.circunomics.com/blog/eu-battery-passport-71-data-points-explained-2027)\n11. [EU Battery Regulation for Importers: EPR, Labels and 2027 Passport](https://carraglobe.com/eu-battery-regulation-for-importers/)\n12. [8 Steps to Start Battery Supply Chain Due Diligence (2026 Guide)](https://digiprodpass.com/blogs/battery-supply-chain-due-diligence-guide)\n13. [The EU DPP Registry: What Economic Operators Need to Know](https://www.minespider.com/blog/the-eu-dpp-registry-what-economic-operators-need-to-know)\n",
+      "sources": [
+        {
+          "id": 1,
+          "title": "EU Battery Regulation Labelling 2026: Capacity, Chemistry and",
+          "url": "https://www.certivo.com/blog-details/eu-battery-regulation-labelling-2026-capacity-chemistry-and-hazardous-substance-rules"
+        },
+        {
+          "id": 2,
+          "title": "EU Battery Regulation 2026: What Retailers Must Know",
+          "url": "https://www.impala-services.com/blog/eu-battery-regulation-technical-documentation-retailers"
+        },
+        {
+          "id": 3,
+          "title": "EU Battery Passport Guide — Requirements, Timeline & Compliance",
+          "url": "https://dpp-tool.com/en/guide/battery-passport/"
+        },
+        {
+          "id": 4,
+          "title": "18 August 2026 and the EU Battery Regulation - Pryor Marking",
+          "url": "https://www.pryormarking.com/18-august-2026-and-the-eu-battery-regulation/"
+        },
+        {
+          "id": 5,
+          "title": "EU Battery Passport: Standards & Test Environment Live (2026)",
+          "url": "https://passportcraft.com/insights/eu-battery-passport-test-environment"
+        },
+        {
+          "id": 6,
+          "title": "EU Battery Regulation Carbon Footprint Declarations | Below280",
+          "url": "https://below280.com/service/eu-battery-regulations-lca/"
+        },
+        {
+          "id": 7,
+          "title": "EU Battery Regulation 2026: Compliance Deadlines Ahead",
+          "url": "https://www.greenli-ion.com/post/eu-battery-regulation-2026-compliance-deadlines"
+        },
+        {
+          "id": 8,
+          "title": "EU Batteries Regulation 2027: Removability and Exemptions",
+          "url": "https://ecocomply.ai/blog/eu-batteries-regulation-removability-2027"
+        },
+        {
+          "id": 9,
+          "title": "Removability and replaceability of batteries: new partial exemptions",
+          "url": "https://prodlaw.eu/2026/07/removability-and-replaceability-of-batteries-european-commission-adopts-act-to-add-new-products-to-list-of-partial-exemptions/"
+        },
+        {
+          "id": 10,
+          "title": "Battery Passport 2027: Complete Compliance Guide (71 Data Points)",
+          "url": "https://www.circunomics.com/blog/eu-battery-passport-71-data-points-explained-2027"
+        },
+        {
+          "id": 11,
+          "title": "EU Battery Regulation for Importers: EPR, Labels and 2027 Passport",
+          "url": "https://carraglobe.com/eu-battery-regulation-for-importers/"
+        },
+        {
+          "id": 12,
+          "title": "8 Steps to Start Battery Supply Chain Due Diligence (2026 Guide)",
+          "url": "https://digiprodpass.com/blogs/battery-supply-chain-due-diligence-guide"
+        },
+        {
+          "id": 13,
+          "title": "The EU DPP Registry: What Economic Operators Need to Know",
+          "url": "https://www.minespider.com/blog/the-eu-dpp-registry-what-economic-operators-need-to-know"
+        }
+      ],
+      "error": null,
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:06:41.985Z"
+}

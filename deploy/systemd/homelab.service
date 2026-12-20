@@ -1,0 +1,30 @@
+# The lab, as a service.
+#
+# Type=oneshot with RemainAfterExit: the real supervision is Docker's own
+# `restart: unless-stopped`, which survives a daemon restart and knows how to
+# stagger dependent services. What systemd adds is a boot-time start and one
+# name to type — `systemctl restart homelab` — rather than remembering the
+# compose invocation and its --env-file.
+[Unit]
+Description=AI Home Lab
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=__APP_DIR__
+Environment=COMPOSE_PROJECT_NAME=homelab
+
+ExecStart=/usr/bin/docker compose --env-file .env -f docker/compose.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose --env-file .env -f docker/compose.yml down
+
+# Pulling images and waiting on the migrate + minio-init one-shots takes real
+# time on two cores; the default 90s would fail a cold boot.
+TimeoutStartSec=900
+# The worker alone asks for 120s to drain, and it is not the only service.
+TimeoutStopSec=300
+
+[Install]
+WantedBy=multi-user.target

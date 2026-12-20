@@ -1,0 +1,44 @@
+# Nova's voice.
+#
+# Piper rather than Kokoro, and that is a measurement. Kokoro on two cores runs
+# at RTF 1.2-1.5 — it generates speech more slowly than the speech plays, so the
+# playback buffer drains faster than it fills and no amount of chunking helps.
+# Piper on the same two cores runs at RTF 0.023, about fifty times real time,
+# with first audio in well under a tenth of a second. Kokoro stays in the lab as
+# the `tts.kokoro` node, where a render has minutes and quality is what matters;
+# this container is for the case where someone is waiting.
+#
+# One process serves every voice: `-m` only names the *default*, and
+# `POST /synthesize` takes a `voice` field and keeps each one loaded after its
+# first use (measured: 47 ms English, 89-113 ms Hindi, alternating, warm).
+FROM python:3.12-slim
+
+# Pinned exactly, like everything else here. Flask is not a piper dependency —
+# `piper.http_server` imports it and the package does not declare it.
+RUN pip install --no-cache-dir piper-tts==1.8.0 flask==3.1.1
+
+WORKDIR /voices
+
+# Baked in at build, never fetched at run — the same posture as Kokoro's
+# DOWNLOAD_MODEL=false. A container that downloads a voice on first use has a
+# cold start measured in minutes on a slow link, and fails closed with no voice
+# at all if the network is down.
+# Every voice in NOVA_VOICES (packages/shared/src/nova-voice.ts) — the picker
+# offers exactly these — plus lessac-medium, which a lab may have stored as its
+# choice before the picker existed, and the Hindi voice.
+RUN python -m piper.download_voices \
+      en_GB-alan-medium en_GB-northern_english_male-medium en_US-ryan-high \
+      en_US-joe-medium en_US-hfc_male-medium en_US-norman-medium \
+      en_US-lessac-high en_GB-cori-high en_GB-jenny_dioco-medium en_US-amy-medium \
+      en_US-lessac-medium hi_IN-pratham-medium
+
+COPY docker/piper-entrypoint.sh /usr/local/bin/piper-entrypoint.sh
+RUN chmod +x /usr/local/bin/piper-entrypoint.sh
+
+EXPOSE 5000
+
+# The entrypoint warms every voice before anyone asks for one — see the script.
+# --sentence-silence 0 lives there too: the lab splits sentences itself and
+# speaks them as separate requests, so per-request trailing silence would be a
+# gap in the middle of a spoken reply rather than between paragraphs.
+ENTRYPOINT ["/usr/local/bin/piper-entrypoint.sh"]

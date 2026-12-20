@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/gemini/v1/conversations/conv_3370c62dac384dcba7c09215c61c86a7",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "93",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "conv_3370c62dac384dcba7c09215c61c86a7",
+      "object": "conversation.deleted",
+      "deleted": true
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:01:04.790Z"
+}

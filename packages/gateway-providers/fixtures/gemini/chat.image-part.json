@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/chat/completions",
+    "body": {
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://example.com/x.png"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-length": "381",
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "messages[0] has a 'image_url' content part. Only text is supported: the web apps behind this API take typed text.",
+        "type": "invalid_request_error",
+        "code": "unsupported_content",
+        "param": "messages[0].content"
+      },
+      "detail": "messages[0] has a 'image_url' content part. Only text is supported: the web apps behind this API take typed text.",
+      "code": "unsupported_content"
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:00:56.875Z"
+}

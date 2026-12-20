@@ -1,0 +1,8 @@
+[Unit]
+Description=Reset the Nova public demo to its golden state
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nova-demo/scripts/demo/demo-reset.sh restore

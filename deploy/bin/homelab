@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Short name for the deploy script, installed to /usr/local/bin by bootstrap.
+#
+#   homelab status | logs [service] | restart | deploy [service…] | backup | doctor
+#
+# `homelab deploy dashboard` pulls and rebuilds only the dashboard — minutes,
+# where a full deploy rebuilds every image one after another. The names reach
+# the systemd unit through the manager's environment, cleared again for a
+# plain `homelab deploy`.
+#
+# `deploy` goes through systemd rather than running here, so a pull-build-migrate
+# cycle is not tied to the SSH session that started it.
+set -euo pipefail
+APP_DIR="__APP_DIR__"
+
+case "${1:-status}" in
+  deploy)
+    shift
+    if [[ $# -gt 0 ]]; then
+      sudo systemctl set-environment "DEPLOY_SERVICES=$*"
+    else
+      sudo systemctl unset-environment DEPLOY_SERVICES
+    fi
+    sudo systemctl start --no-block homelab-deploy.service
+    printf 'Deploy started. Following the log — Ctrl-C is safe, it keeps going.\n\n'
+    exec sudo journalctl -u homelab-deploy.service -f -n 0
+    ;;
+  restart)
+    shift
+    exec sudo systemctl restart homelab.service
+    ;;
+  *)
+    exec "$APP_DIR/scripts/deploy.sh" "$@"
+    ;;
+esac

@@ -1,0 +1,552 @@
+# Full stack, built from source. For running the lab as a service.
+# Day-to-day development uses compose.dev.yml plus `pnpm dev` on the host,
+# which keeps tools' direct GPU access.
+
+name: homelab
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    # The target is a 12 GB VM. Every service gets a ceiling so one runaway
+    # cannot take the box down with it; the worker gets the lion's share
+    # because that is where tool execution actually happens.
+    #
+    # Three more lines on every long-running service, from the day the box
+    # sat at load 293 (2026-09-27, docs/server-operations.md):
+    #   memswap_limit = mem_limit — a container at its ceiling is OOM-killed
+    #     *inside its own cgroup*. Without it Docker lets each one swap as much
+    #     again, the gateway filled the host's 4 GB swap, and every container
+    #     stalled on disk.
+    #   init: true — a PID 1 that reaps. The gateway's was `uv run`, which
+    #     does not, and ~1,760 dead Firefox children piled up.
+    #   oom_score_adj — if the host itself runs out, the kernel kills a
+    #     browser or a TTS server before the database (negative = kept).
+    # And `cpu_shares` on the heavy background services (gateway 256, speech
+    # 256, worker 512; everything else the default 1024). Shares cap nothing:
+    # an idle box gives a render both cores. They only decide who waits when
+    # two things want the CPU at once — and it is the browser, never the API,
+    # the database or the page someone is looking at.
+    # `homelab.autoheal` lets the housekeeper restart a service that stays
+    # unhealthy, or pinned at its memory ceiling (docker/housekeeper).
+    mem_limit: 1g
+    memswap_limit: 1g
+    init: true
+    oom_score_adj: -800
+    environment:
+      POSTGRES_USER: homelab
+      # No default. This host is on the public internet; a predictable
+      # database password is the same mistake MinIO's credentials already
+      # refuse to allow. `deploy.sh` mints one.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: homelab
+    volumes:
+      # Postgres 18 places its data in a subdirectory of this mount.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homelab -d homelab"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    init: true
+    oom_score_adj: -600
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # MinIO — S3-compatible object storage for artifact bytes.
+  #
+  # Pinned, and pinned for a reason: minio/minio was archived in February 2026
+  # and its last published image is RELEASE.2025-09-07. It still works and is
+  # fine for a LAN lab, but it will not receive fixes, so the image must never
+  # drift under us. The application talks the S3 protocol rather than MinIO's
+  # own SDK, which is what makes replacing this service a change to .env — see
+  # docs/adr/0010.
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
+    init: true
+    oom_score_adj: -400
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      # No defaults. A predictable object-store credential is worse than a
+      # failed start, exactly as with BETTER_AUTH_SECRET.
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    volumes:
+      # A named volume, not a bind mount into the repo. `docker compose down`
+      # leaves it; only `docker compose down -v` destroys it. See docs/docker.md.
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Creates the bucket, turns on versioning, applies the lifecycle rule and
+  # mints the least-privilege application user. Idempotent, so it runs on every
+  # `up` — the same one-shot shape as `migrate`.
+  minio-init:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    entrypoint: ["/bin/sh", "/init/minio-init.sh"]
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+      S3_BUCKET: ${S3_BUCKET:-homelab-artifacts}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+    volumes:
+      - ../scripts/minio-init.sh:/init/minio-init.sh:ro
+    depends_on:
+      minio: { condition: service_healthy }
+    restart: "no"
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+      # The *build* stage, not the runtime one. `prisma` is a devDependency, so
+      # the runtime stage's `pnpm install --prod` removes the very CLI this
+      # command needs — and the runtime stage also runs as `node` against a
+      # root-owned /repo, where pnpm cannot even write the temp file its
+      # dependency check wants. The build stage has every dependency and runs
+      # as root. It shares its layers with the runtime image, so this costs
+      # nothing but the tag.
+      target: build
+      args: { APP: api }
+    command: ["pnpm", "--filter", "@homelab/db", "migrate:deploy"]
+    environment:
+      DATABASE_URL: postgresql://homelab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/homelab?schema=public
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+      args: { APP: api }
+    restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
+    init: true
+    oom_score_adj: -300
+    labels:
+      homelab.autoheal: "true"
+    # `env_file` first, `environment` second — the latter wins, which is the
+    # point. The repo's .env is written for a laptop (localhost:5434, a MinIO
+    # on 9100); the block below replaces exactly the variables whose value is
+    # different inside the compose network, and lets everything else through:
+    # HTTP_ALLOWED_HOSTS, RESOURCE_*, ARTIFACT_MAX_BYTES, KAGGLE_*,
+    # APIWRAPPER_POLL_INTERVAL_MS and the rest, which the old explicit list
+    # silently dropped.
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      API_PORT: 3001
+      DATABASE_URL: postgresql://homelab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/homelab?schema=public
+      REDIS_URL: redis://redis:6379
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-s3}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-homelab-artifacts}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3001}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      # The one container that may talk to Docker; absent means the Storage
+      # panel simply does not show its card.
+      HOUSEKEEPER_URL: ${HOUSEKEEPER_URL:-http://housekeeper:9000}
+      SANDBOXER_URL: ${SANDBOXER_URL:-http://sandboxer:9002}
+      SIGNUP_ENABLED: ${SIGNUP_ENABLED:-false}
+      # Nova's embedder writes its weights here. It must be a writable volume:
+      # the library's own default is inside its `node_modules`, which is
+      # root-owned while this process runs as `node`.
+      EMBEDDINGS_CACHE_DIR: /var/lib/homelab/embeddings
+    volumes:
+      - embeddings-cache:/var/lib/homelab/embeddings
+    ports:
+      # Loopback only. nginx terminates TLS and is the sole thing that reaches
+      # this port; binding 0.0.0.0 would publish the API beside it, unencrypted,
+      # on the public IP — and Docker writes its own iptables rules, so a host
+      # firewall would not stop it.
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Populates the tool registry, so every tool is listable, runnable and
+  # available as a node. Without this a fresh production database has no tools
+  # at all and the palette is empty. One-shot and idempotent, the same shape as
+  # `migrate`; `--no-env` skips the steps that write .env and detect hardware,
+  # which a container must not do.
+  registry-sync:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+      # The build stage, for the same reasons as `migrate` above.
+      target: build
+      args: { APP: api }
+    command: ["node", "--experimental-strip-types", "scripts/tools-init.ts", "--no-env"]
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://homelab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/homelab?schema=public
+      REDIS_URL: redis://redis:6379
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-s3}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-homelab-artifacts}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    restart: "no"
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.node
+      args: { APP: worker }
+    restart: unless-stopped
+    # The largest share of the box: this is where tools actually execute, and
+    # a Chromium held open by the browser nodes costs hundreds of megabytes on
+    # its own.
+    mem_limit: 4g
+    memswap_limit: 4g
+    init: true
+    cpu_shares: 512
+    # Two minutes, not Docker's default ten seconds. SIGTERM starts a drain
+    # that stops the scheduler, closes the Discord gateway, closes two BullMQ
+    # workers, closes the shared browser and disconnects three Redis
+    # connections. Cutting that short mid-job is what leaves an orphan.
+    stop_grace_period: 120s
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://homelab:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/homelab?schema=public
+      REDIS_URL: redis://redis:6379
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-s3}
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET:-homelab-artifacts}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID in .env}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY in .env}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-8}
+      # How the worker posts an approval decision back. It reaches the API over
+      # the compose network, not through nginx, so no TLS and no public
+      # hostname is involved.
+      API_URL: http://api:3001
+      HOMELAB_API_KEY: ${HOMELAB_API_KEY:-}
+      # Where ctx.sandbox runs coding agents (docs/coding-agents.md).
+      SANDBOXER_URL: http://sandboxer:9002
+      # The same two containers Nova speaks and hears through, now reached by
+      # the `tts.piper` and `stt.local` nodes as well — through `ctx.http`, so
+      # both hostnames are in HTTP_ALLOWED_HOSTS (the deploy adds them).
+      STT_URL: http://stt:8000
+      PIPER_URL: http://piper:5000
+      # Weights for the in-process image nodes (background removal, OCR
+      # language data). Writable, for the embedder's reason: the library's own
+      # default is root-owned inside node_modules.
+      MODELS_CACHE_DIR: /var/lib/homelab/models
+    volumes:
+      - models-cache:/var/lib/homelab/models
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+
+  # Kokoro text-to-speech, on the CPU. Reached by the worker as
+  # http://kokoro:8880 — never published — and only once `kokoro` is in
+  # HTTP_ALLOWED_HOSTS, which the deploy adds. Not a dependency of anything:
+  # a lab whose TTS server is down still boots, and the node says why.
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.9.0
+    restart: unless-stopped
+    mem_limit: 3g
+    memswap_limit: 3g
+    init: true
+    cpu_shares: 256
+    oom_score_adj: 300
+    labels:
+      homelab.autoheal: "true"
+    environment:
+      # The weights ship in the image; nothing to fetch at start.
+      DOWNLOAD_MODEL: "false"
+      # The text comes from a model upstream, so the server's own markup
+      # ([voice:...] tags, SSML) is switched off rather than parsed.
+      ENABLE_VOICE_TAGS: "false"
+      ENABLE_SSML: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8880/health', timeout=5)\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  # Whisper speech-to-text, on the CPU. Reached by the API as http://stt:8000,
+  # never published. It needs no HTTP_ALLOWED_HOSTS entry: that list exempts
+  # private addresses for `ctx.http`, which is the *tools'* client, and this is
+  # reached from the API process on a URL that comes from configuration. Not a
+  # dependency of anything: a lab whose transcriber is down still boots, and
+  # Nova still reads what is typed to her.
+  #
+  # English only, and that is a measurement, not a preference. See the dev
+  # compose and docs/nova-voice.md for the numbers behind it.
+  stt:
+    image: ghcr.io/speaches-ai/speaches:0.9.0-rc.3-cpu
+    restart: unless-stopped
+    mem_limit: 3g
+    memswap_limit: 3g
+    init: true
+    cpu_shares: 256
+    oom_score_adj: 300
+    labels:
+      homelab.autoheal: "true"
+    environment:
+      # `PRELOAD_MODELS` and `STT_MODEL_TTL` are the settings this image reads;
+      # the `WHISPER__*` pair they replaced were inert. See the dev compose.
+      # tiny.en: ~0.9 s faster per utterance than base on two cores, same words
+      # on the measured phrases (.env.example has the numbers).
+      PRELOAD_MODELS: '["Systran/faster-whisper-tiny.en"]'
+      WHISPER__COMPUTE_TYPE: int8
+      STT_MODEL_TTL: "-1"
+      ENABLE_UI: "false"
+    volumes:
+      - stt-models:/home/ubuntu/.cache/huggingface
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+  # Piper text-to-speech — Nova's voice. Reached as http://piper:5000, never
+  # published. Kokoro stays beside it for the `tts.kokoro` node: on this box's
+  # two cores kokoro generates speech more slowly than it plays (RTF 1.2-1.5),
+  # which is fine for a render and impossible for a conversation.
+  piper:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.piper
+    restart: unless-stopped
+    mem_limit: 1g
+    memswap_limit: 1g
+    init: true
+    cpu_shares: 256
+    oom_score_adj: 200
+    labels:
+      homelab.autoheal: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:5000/info', timeout=5)\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  # The AI gateway — Flow, Gemini, ChatGPT and Qwen driven through signed-in
+  # Firefox profiles — on this server, as one container. Reached by the API and
+  # the worker as http://gateway:8000, never published; `gateway` goes into
+  # HTTP_ALLOWED_HOSTS on deploy. Sessions arrive through Settings → Gateway
+  # (an import from the operator's desktop, or a sign-in through the
+  # container's own Firefox on a virtual display). Not a dependency of
+  # anything: a lab whose gateway is down still boots, and the node says why.
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gateway
+    restart: unless-stopped
+    # 5 GiB with at most four browsers (MAX_BROWSERS). 7 GiB left the rest of a
+    # 12 GB host too little: the API, worker, Postgres, MinIO and the kernel's
+    # cache went to swap at load 76 and the API stopped answering (nova,
+    # 2026-10-03). Four did not fit after all: a Flow Firefox measures ~1.1 GB
+    # with its content processes and the gateway itself ~1.6 GB, and the
+    # kernel killed browsers mid-launch 21 times in a night. LAUNCH_HEADROOM_MB
+    # is what holds it now. More needs a bigger host — see
+    # docs/server-operations.md.
+    mem_limit: 5g
+    memswap_limit: 5g
+    init: true
+    cpu_shares: 256
+    oom_score_adj: 500
+    labels:
+      homelab.autoheal: "true"
+    # Firefox renders through /dev/shm; the 64 MB default crashes tabs.
+    shm_size: 1g
+    environment:
+      WRAPPER_API_KEY: ${GATEWAY_API_KEY:?GATEWAY_API_KEY is not set}
+      PUBLIC_BASE_URL: http://gateway:8000
+      KEEPALIVE_INTERVAL: ${GATEWAY_KEEPALIVE_INTERVAL:-240}
+      # Lazy: a browser opens on the first request that needs one (Nova starts
+      # cold in ~1.3 s), not every account at boot - that was a ~1 GB spike
+      # on every restart (2026-10-31).
+      WARM_UP_ON_STARTUP: "false"
+      GEMINI_WATCHDOG_TIMEOUT: ${GEMINI_WATCHDOG_TIMEOUT:-900}
+      # Gemini only: warming ChatGPT and Qwen loads their web apps in a
+      # browser every round, all day, for chat nodes the lab no longer has.
+      # They still start on the first request that names them.
+      KEEPALIVE_SERVICES: ${GATEWAY_KEEPALIVE_SERVICES:-gemini}
+      # Idle browsers close after two minutes, not fifteen, and from 65% of
+      # the memory limit after one: a film's shots rotate across accounts and
+      # each kept its Firefox for a quarter of an hour, so seven were open for
+      # one film and the gateway sat at its ceiling (nova, 2026-10-03). A
+      # reopened browser costs seconds; a wedged gateway costs every render.
+      BROWSER_IDLE_SECONDS: ${GATEWAY_BROWSER_IDLE_SECONDS:-120}
+      MEMORY_PRESSURE_RATIO: ${GATEWAY_MEMORY_PRESSURE_RATIO:-0.65}
+      # At most four browsers at once: a start past it closes the longest-idle
+      # one, or waits for one to free up. Twelve wedged a 7 GiB gateway; seven
+      # grew to 96% as their pages aged (nova, 2026-10-03).
+      MAX_BROWSERS: ${GATEWAY_MAX_BROWSERS:-4}
+      # And a start needs this much free under mem_limit, waiting for a render
+      # to finish rather than launching into the OOM killer — a count cannot
+      # know how big each browser has grown (nova, 2026-10-03). 1300 was one
+      # Flow Firefox at launch; mid-render it measured ~1.7 GB with its content
+      # processes, so two started at 1300 grew past 5 GiB beside a 1.26 GB
+      # gateway and a session refresh, and the gateway was restarted three
+      # times in a night (nova, 2026-10-20). Session refreshes take the same
+      # gate now (core/firefox/warmup.py).
+      LAUNCH_HEADROOM_MB: ${GATEWAY_LAUNCH_HEADROOM_MB:-1800}
+      # Flow lite (gateway/src/wrappers/flow/lite.py): the Flow page only
+      # submits, then closes; the clip is collected over plain HTTP. Measured
+      # on one core: a page left open burns ~28 % of the core doing nothing.
+      FLOW_LITE: ${GATEWAY_FLOW_LITE:-true}
+      FLOW_LITE_GRACE: ${GATEWAY_FLOW_LITE_GRACE:-10}
+      FLOW_SUBMIT_CONCURRENCY: ${GATEWAY_FLOW_SUBMIT_CONCURRENCY:-1}
+    volumes:
+      - gateway-data:/data
+
+  # The one container that can see the Docker socket, and the two things it may
+  # do with it: report what Docker is using, and reclaim build cache and
+  # dangling images (Settings → Storage → Reclaim). Never volumes, never a
+  # tagged image. The lab's API asks it rather than holding the socket, which
+  # would give the API host-root-equivalent power for every other purpose too.
+  housekeeper:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.housekeeper
+    restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
+    init: true
+    read_only: true
+    environment:
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is not set}
+      BUILD_CACHE_RESERVED_BYTES: ${BUILD_CACHE_RESERVED_BYTES:-2147483648}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  # ─── Coding agents (docs/coding-agents.md) ─────────────────────────────────
+  # The workspace image the sandboxer starts. Built with the rest and run once
+  # (it exits at once); the sandboxer waits for it so the image exists before
+  # the first sandbox is asked for.
+  sandbox-image:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sandbox
+    image: homelab/sandbox:latest
+    command: ["true"]
+    restart: "no"
+
+  sandboxer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sandboxer
+    restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
+    init: true
+    read_only: true
+    environment:
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is not set}
+      SANDBOX_IMAGE: homelab/sandbox:latest
+      SANDBOX_NETWORK: homelab-sandboxes
+      SANDBOX_PROXY_URL: http://sandbox-egress:3128
+      # Each sandbox may take up to 2 GB; the worker's own budget is separate.
+      SANDBOX_MAX: ${SANDBOX_MAX:-2}
+      SANDBOX_IDLE_MINUTES: ${SANDBOX_IDLE_MINUTES:-30}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandboxer-state:/var/lib/sandboxer
+    # On the sandbox network to reach previews; on the default one for the API.
+    networks: [default, sandboxes]
+    depends_on:
+      sandbox-image: { condition: service_completed_successfully }
+
+  sandbox-egress:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sandbox-egress
+    restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
+    init: true
+    read_only: true
+    networks:
+      default: {}
+      sandboxes:
+        aliases: [sandbox-egress]
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dashboard
+      args:
+        # Relative, so the bundle carries no hostname and the image is not
+        # tied to one deployment. nginx serves this app at `/` and the API at
+        # `/api/`, one origin.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+    restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 512m
+    init: true
+    environment:
+      NODE_ENV: production
+    ports:
+      # Loopback only — nginx is in front. See the api service.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api: { condition: service_healthy }
+
+networks:
+  default: {}
+  # Internal: a sandbox reaches its neighbours (the egress proxy, and the
+  # sandboxer serving its preview) and nothing else — not the host, not
+  # Postgres, not the internet except through the proxy.
+  sandboxes:
+    name: homelab-sandboxes
+    internal: true
+
+volumes:
+  sandboxer-state:
+  embeddings-cache:
+  models-cache:
+  stt-models:
+  postgres-data:
+  redis-data:
+  minio-data:
+  gateway-data:

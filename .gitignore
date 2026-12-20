@@ -1,0 +1,58 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# generated prisma client
+packages/db/generated/
+
+# artifacts produced by tool runs
+storage/**
+!storage/.gitkeep
+!storage/images/.gitkeep
+!storage/videos/.gitkeep
+!storage/audio/.gitkeep
+
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+
+# stray caches from tools run in the wrong cwd
+cache
+apps/*/storage/
+
+# Output from pnpm kaggle:probe
+.kaggle-probe/
+
+# SSH keys for the deployment target — never commit these.
+# Broad on purpose: a browser download names the second copy
+# "ssh-key-...key(1).pub", which a narrower pattern misses.
+*.key
+*.key.pub
+*ssh-key*
+*.pem
+
+# the vendored AI gateway (gateway/): its runtime state and Python build output
+gateway/var/
+gateway/.venv/
+gateway/**/__pycache__/
+gateway/**/*.egg-info/
+gateway/.pytest_cache/
+gateway/.ruff_cache/
+
+# Local worktrees for isolated feature work
+.worktrees/
+
+# sherpa-onnx's browser runtime, fetched by apps/dashboard/scripts/fetch-sherpa-web.mjs
+apps/dashboard/public/sherpa/
+
+# Python bytecode anywhere
+**/__pycache__/
+*.pyc

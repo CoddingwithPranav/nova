@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The orb, animated: ORB_FRAMES frames flipped by the launcher itself. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/nova_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+  <ImageView android:id="@+id/nova_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="8dp">
+    <ViewFlipper
+      android:id="@+id/nova_flipper"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:autoStart="true"
+      android:flipInterval="42">
+      <ImageView android:id="@+id/nova_orb_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f4" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f5" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f6" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f7" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f8" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f9" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f10" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f11" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f12" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f13" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f14" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f15" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f16" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f17" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f18" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f19" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f20" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f21" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f22" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f23" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f24" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f25" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f26" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f27" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f28" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f29" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f30" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f31" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f32" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f33" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f34" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f35" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f36" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f37" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f38" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f39" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f40" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f41" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f42" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f43" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f44" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f45" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f46" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f47" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f48" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f49" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f50" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f51" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f52" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f53" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f54" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f55" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f56" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f57" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f58" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f59" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f60" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f61" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f62" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f63" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f64" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f65" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f66" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f67" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f68" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f69" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f70" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+      <ImageView android:id="@+id/nova_orb_f71" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+    </ViewFlipper>
+    <TextView android:id="@+id/nova_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+    <TextView android:id="@+id/nova_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:visibility="gone" />
+  </LinearLayout>
+</FrameLayout>

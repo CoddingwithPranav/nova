@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/video",
+    "body": {
+      "prompt": "A paper boat drifting down a rain gutter, close up.",
+      "model": "gemini-3-video"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-length": "146",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": "queued",
+      "model": "gemini-3-video",
+      "result": null,
+      "error": null,
+      "account": "hnjqmo7s-profile-1"
+    }
+  },
+  "durationMs": 4110,
+  "recordedAt": "2026-09-10T22:02:41.081Z"
+}

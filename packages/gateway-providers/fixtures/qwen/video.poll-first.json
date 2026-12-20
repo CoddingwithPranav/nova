@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "136",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": "running",
+      "prompt": "A paper boat on a pond.",
+      "text": null,
+      "assets": [],
+      "error": null
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:02:03.407Z"
+}

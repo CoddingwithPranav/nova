@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/image",
+    "body": {
+      "prompt": "A single red paper boat on a still grey pond, top-down, soft light. One image.",
+      "model": "gemini-pro"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "2140",
+      "content-type": "application/json"
+    },
+    "body": {
+      "text": "\n\n_470\n\n",
+      "model": "gemini-pro",
+      "thoughts": "**Defining the Key Elements**\n\nI'm now zeroing in on the essential components of this image. The focus is a solitary red paper boat set against the backdrop of a calm, grey pond. I'm visualizing a top-down perspective, an overhead look.\n\n\n\n**Refining the Composition**\n\nI'm solidifying the elements required. The red paper boat remains the central figure, floating on a grey pond. I'm going for soft lighting and a top-down view to highlight the boat's texture and reflections in the water's ripples.\n\n\n\n**Re-evaluating Perspective**\n\nI'm revisiting the initial specifications regarding the camera angle. While the scene's elements are present, the execution doesn't fully align with the requirement for a top-down view, so I'm adjusting my approach.\n\n\n\n**Adjusting Viewpoint Further**\n\nI'm now focusing on a strict overhead angle. The previous attempt, though well-lit, did not give the top-down geometric feel requested. I'm working to remove the horizon and add abstract ripples in the water, and grey tones in place of the tree reflections. My current focus is to flatten the boat to a diamond and add subtle shadows and creases. I will ensure a soft and even illumination and a centralized focus on the boat.\n\n\n\n**Analyzing the Depiction**\n\nI'm focused on evaluating the image's adherence to the prompt. Specifically, I am considering the representation of a red paper boat. The top-down view and lighting are being assessed. I am also checking the visual fidelity of the water's appearance, including its stillness and the presence of gentle ripples.\n\n\n\n**Assessing the Elements**\n\nI'm now evaluating how the generated visual aligns with the instructions. I am reviewing the representation of the red paper boat from the specified top-down view. The lighting is being assessed in context with the requested stillness of the water, and I'm checking the depiction of ripples.\n\n\n",
+      "metadata": [
+        "c_284bb6ca99a796c6",
+        "r_a3ad86958db35582"
+      ],
+      "assets": [
+        {
+          "kind": "image",
+          "url": "/files/20260911034632_c67079623d_image.jpg"
+        }
+      ],
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 37264,
+  "recordedAt": "2026-09-10T22:01:42.056Z"
+}

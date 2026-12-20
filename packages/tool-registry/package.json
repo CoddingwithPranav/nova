@@ -1,0 +1,67 @@
+{
+  "name": "@homelab/tool-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@homelab/shared": "workspace:*",
+    "@homelab/tool-ai-gateway": "workspace:*",
+    "@homelab/tool-ai-summarize": "workspace:*",
+    "@homelab/tool-antigravity": "workspace:*",
+    "@homelab/tool-approval": "workspace:*",
+    "@homelab/tool-audio": "workspace:*",
+    "@homelab/tool-browser-capture": "workspace:*",
+    "@homelab/tool-coding-agents": "workspace:*",
+    "@homelab/tool-echo": "workspace:*",
+    "@homelab/tool-email-send": "workspace:*",
+    "@homelab/tool-gateway": "workspace:*",
+    "@homelab/tool-http-request": "workspace:*",
+    "@homelab/tool-idea": "workspace:*",
+    "@homelab/tool-imaging": "workspace:*",
+    "@homelab/tool-insights": "workspace:*",
+    "@homelab/tool-kaggle-generate": "workspace:*",
+    "@homelab/tool-location": "workspace:*",
+    "@homelab/tool-logger": "workspace:*",
+    "@homelab/tool-media": "workspace:*",
+    "@homelab/tool-meta": "workspace:*",
+    "@homelab/tool-product": "workspace:*",
+    "@homelab/tool-reels": "workspace:*",
+    "@homelab/tool-research": "workspace:*",
+    "@homelab/tool-scene-video": "workspace:*",
+    "@homelab/tool-editor-render": "workspace:*",
+    "@homelab/tool-sdk": "workspace:*",
+    "@homelab/tool-series": "workspace:*",
+    "@homelab/tool-stock": "workspace:*",
+    "@homelab/tool-tiktok": "workspace:*",
+    "@homelab/tool-time": "workspace:*",
+    "@homelab/tool-trigger-webhook": "workspace:*",
+    "@homelab/tool-tts": "workspace:*",
+    "@homelab/tool-visual": "workspace:*",
+    "@homelab/tool-weather": "workspace:*",
+    "@homelab/tool-web-search": "workspace:*",
+    "@homelab/tool-youtube": "workspace:*"
+  },
+  "devDependencies": {
+    "@homelab/config": "workspace:*",
+    "@types/node": "26.3.0",
+    "eslint": "10.9.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

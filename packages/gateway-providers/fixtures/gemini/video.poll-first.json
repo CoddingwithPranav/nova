@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "147",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": "running",
+      "model": "gemini-3-video",
+      "result": null,
+      "error": null,
+      "account": "hnjqmo7s-profile-1"
+    }
+  },
+  "durationMs": 3,
+  "recordedAt": "2026-09-10T22:02:41.084Z"
+}

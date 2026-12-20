@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "209",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": "running",
+      "prompt": "A paper boat drifting down a rain gutter, close up, slow push in.",
+      "account": "utsj5yh1-profile-2",
+      "text": null,
+      "assets": [],
+      "error": null
+    }
+  },
+  "durationMs": 2,
+  "recordedAt": "2026-09-10T22:01:54.486Z"
+}

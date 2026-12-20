@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/v1/conversations?limit=3",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "420",
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "conv_3370c62dac384dcba7c09215c61c86a7",
+          "object": "conversation",
+          "provider": "gemini",
+          "title": "Recorder test",
+          "model": null,
+          "system": "You are terse. Answer in five words or fewer.",
+          "created": 1789077656.876366,
+          "updated": 1789077664.7850597,
+          "message_count": 4,
+          "messages": null
+        }
+      ],
+      "has_more": false,
+      "first_id": "conv_3370c62dac384dcba7c09215c61c86a7",
+      "last_id": "conv_3370c62dac384dcba7c09215c61c86a7"
+    }
+  },
+  "durationMs": 0,
+  "recordedAt": "2026-09-10T22:01:04.789Z"
+}

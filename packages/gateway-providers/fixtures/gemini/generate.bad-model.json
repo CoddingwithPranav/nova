@@ -1,0 +1,35 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/generate",
+    "body": {
+      "prompt": "x",
+      "model": "gemini-ultra"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-length": "223",
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": [
+        {
+          "type": "enum",
+          "loc": [
+            "body",
+            "model"
+          ],
+          "msg": "Input should be 'gemini-pro', 'gemini-flash' or 'gemini-flash-lite'",
+          "input": "gemini-ultra",
+          "ctx": {
+            "expected": "'gemini-pro', 'gemini-flash' or 'gemini-flash-lite'"
+          }
+        }
+      ]
+    }
+  },
+  "durationMs": 2,
+  "recordedAt": "2026-09-10T22:00:53.050Z"
+}

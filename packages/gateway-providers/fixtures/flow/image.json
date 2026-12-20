@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/flow/v1/images/generations",
+    "body": {
+      "prompt": "Generate a single still image, not a video: a red paper boat on a still grey pond, top-down, soft light.",
+      "aspect_ratio": "9:16",
+      "output_count": 1
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "149",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "flow-image",
+      "created": 1789077713,
+      "data": [
+        {
+          "url": "/files/70cdac43ea5a413eae4c811c1a74c0bc.jpeg",
+          "revised_prompt": "Red paper boat on pond"
+        }
+      ]
+    }
+  },
+  "durationMs": 52978,
+  "recordedAt": "2026-09-10T22:01:53.456Z"
+}

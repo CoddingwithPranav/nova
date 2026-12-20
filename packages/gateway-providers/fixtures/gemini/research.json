@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/research",
+    "body": {
+      "prompt": "What changed in the EU battery passport rules in 2026? Two paragraphs.",
+      "timeout": 300
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-length": "179",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": "queued",
+      "model": "gemini-pro",
+      "title": null,
+      "eta": null,
+      "report": null,
+      "sources": [],
+      "error": null,
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 748,
+  "recordedAt": "2026-09-10T22:04:01.879Z"
+}

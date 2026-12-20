@@ -1,0 +1,29 @@
+[DEFAULT]
+banaction = iptables-multiport
+backend = auto
+
+# 10 failed or throttled sign-ins in 10 minutes: banned for a day.
+[homelab-auth]
+enabled  = true
+port     = http,https
+filter   = homelab-auth
+logpath  = /var/log/nginx/homelab.access.log
+maxretry = 10
+findtime = 10m
+bantime  = 24h
+
+# Anything that trips nginx limit_req over and over.
+[nginx-limit-req]
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/homelab.error.log
+maxretry = 10
+findtime = 10m
+bantime  = 24h
+
+[sshd]
+enabled  = true
+backend  = systemd
+maxretry = 5
+findtime = 10m
+bantime  = 24h

@@ -1,0 +1,214 @@
+# Development infrastructure only. The apps run on the host via `pnpm dev`
+# so tools keep direct GPU access.
+#
+# Ports are deliberately offset: 5432/5433 and 6379 are already claimed by
+# other containers on this machine.
+
+name: homelab-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: homelab
+      POSTGRES_PASSWORD: homelab
+      POSTGRES_DB: homelab
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homelab -d homelab"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Artifact storage. Ports are published here and only here: `pnpm dev` runs
+  # the apps on the host, so they reach MinIO over localhost. The production
+  # stack publishes nothing — api and worker reach it on the compose network,
+  # which is what keeps the object store off the LAN.
+  #
+  # 9100/9101 rather than 9000/9001, matching the offsets Postgres and Redis
+  # already use on this machine.
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-homelab}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-homelab-dev-secret}
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    entrypoint: ["/bin/sh", "/init/minio-init.sh"]
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-homelab}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-homelab-dev-secret}
+      S3_BUCKET: ${S3_BUCKET:-homelab-artifacts}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-homelab-app}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-homelab-app-dev-secret}
+    volumes:
+      - ../scripts/minio-init.sh:/init/minio-init.sh:ro
+    depends_on:
+      minio: { condition: service_healthy }
+    restart: "no"
+
+  # Kokoro text-to-speech, published so `pnpm dev` reaches it at
+  # http://localhost:8880 — which HTTP_ALLOWED_HOSTS="localhost" already allows.
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.9.0
+    restart: unless-stopped
+    # A PID 1 that reaps (see compose.yml).
+    init: true
+    environment:
+      DOWNLOAD_MODEL: "false"
+      ENABLE_VOICE_TAGS: "false"
+      ENABLE_SSML: "false"
+    ports:
+      - "8880:8880"
+
+  # Whisper speech-to-text — the hearing half of Nova's voice, and the mirror of
+  # kokoro: an OpenAI-compatible server on the compose network with no vendor,
+  # no credential and no key. Published so `pnpm dev` reaches it, on 8890
+  # because 8000 is the gateway's port on a desktop.
+  stt:
+    image: ghcr.io/speaches-ai/speaches:0.9.0-rc.3-cpu
+    restart: unless-stopped
+    init: true
+    environment:
+      # Nova hears English only, and that is measured rather than chosen:
+      # `base` rendered "रेंडर रोक दो" as "länder rock door" and once answered
+      # in Urdu script, `small` called YouTube "युट्टुप", and the model that
+      # gets Hindi right takes 8-10 s per utterance on two cores. Hindi is
+      # typed; Nova still answers it aloud. See docs/nova-voice.md.
+      #
+      # `PRELOAD_MODELS`, not `WHISPER__MODEL`. This image has no model field
+      # on `WhisperConfig` at all — verified against the running container, not
+      # the documentation — so `WHISPER__MODEL` was inert and nothing here ever
+      # downloaded anything. The only thing that had ever put a model on disk
+      # was `pnpm tools:init`, which is why a recreated volume answered every
+      # utterance "Model ... is not installed locally".
+      PRELOAD_MODELS: '["Systran/faster-whisper-tiny.en"]'
+      WHISPER__COMPUTE_TYPE: int8
+      # Keep the model resident. `WHISPER__TTL` was inert too — the container
+      # logged `stt_model_ttl=300` whatever it was set to — so the model
+      # unloaded after five idle minutes and put a cold load in front of the
+      # first thing anyone said.
+      STT_MODEL_TTL: "-1"
+      ENABLE_UI: "false"
+    volumes:
+      - stt-models:/home/ubuntu/.cache/huggingface
+    ports:
+      - "8890:8000"
+
+  # Piper text-to-speech — the speaking half. Not kokoro, which stays for the
+  # `tts.kokoro` node: kokoro runs at RTF 1.2-1.5 on two cores, generating
+  # speech more slowly than it plays, while piper manages about 0.02.
+  # One process serves both voices; `-m` only names the default.
+  piper:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.piper
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8891:5000"
+
+  # The AI gateway container, opt-in on a laptop: `pnpm infra:up` does not build
+  # it (Nova Browser plus Xvfb) — `pnpm gateway:up` does. Published
+  # on 8000 like the desktop `./run.sh`, so the same credential works for both.
+  gateway:
+    profiles: ["gateway"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.gateway
+    restart: unless-stopped
+    init: true
+    shm_size: 1g
+    environment:
+      WRAPPER_API_KEY: ${GATEWAY_API_KEY:-dev-gateway-key}
+      FLOW_LITE: ${GATEWAY_FLOW_LITE:-true}
+      FLOW_LITE_GRACE: ${GATEWAY_FLOW_LITE_GRACE:-10}
+      PUBLIC_BASE_URL: http://127.0.0.1:8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - gateway-data:/data
+
+  # Coding agents on a laptop (docs/coding-agents.md): `pnpm sandbox:up`.
+  # The sandboxer is published on loopback for the worker `pnpm dev` runs on
+  # the host; sandboxes themselves stay on the internal network.
+  sandbox-image:
+    profiles: ["sandbox"]
+    build: { context: .., dockerfile: docker/Dockerfile.sandbox }
+    image: homelab/sandbox:latest
+    command: ["true"]
+    restart: "no"
+
+  sandboxer:
+    profiles: ["sandbox"]
+    build: { context: .., dockerfile: docker/Dockerfile.sandboxer }
+    restart: unless-stopped
+    environment:
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?set INTERNAL_API_TOKEN in .env}
+      SANDBOX_IMAGE: homelab/sandbox:latest
+      SANDBOX_NETWORK: homelab-sandboxes
+      SANDBOX_PROXY_URL: http://sandbox-egress:3128
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandboxer-state:/var/lib/sandboxer
+    ports:
+      - "127.0.0.1:9002:9002"
+    networks: [default, sandboxes]
+    depends_on:
+      sandbox-image: { condition: service_completed_successfully }
+
+  sandbox-egress:
+    profiles: ["sandbox"]
+    build: { context: .., dockerfile: docker/Dockerfile.sandbox-egress }
+    restart: unless-stopped
+    networks:
+      default: {}
+      sandboxes:
+        aliases: [sandbox-egress]
+
+networks:
+  default: {}
+  sandboxes:
+    name: homelab-sandboxes
+    internal: true
+
+volumes:
+  sandboxer-state:
+  embeddings-cache:
+  stt-models:
+  postgres-data:
+  redis-data:
+  minio-data:
+  gateway-data:

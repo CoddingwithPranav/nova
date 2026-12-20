@@ -1,0 +1,49 @@
+# Cloudflare Tunnel for a desktop AI gateway.
+#
+# The gateway drives signed-in desktop browser sessions — Flow and Google AI
+# Mode through a Chrome extension, Gemini and Qwen through Playwright on a
+# Firefox profile. Those sessions are bound to this machine and to a
+# residential IP, so the gateway cannot move to the server. The tunnel carries
+# inbound API traffic to it instead, which is what its own AGENTS.md
+# recommends: keep the bind on 127.0.0.1 and let a tunnel daemon reach it.
+#
+# Cloudflare rather than ngrok because the responses are media. A Veo clip or a
+# Gemini music track is tens of megabytes and every one of them crosses this
+# link; ngrok's free tier meters that at about a gigabyte a month, and running
+# out looks exactly like the gateway going down.
+
+tunnel: __TUNNEL_NAME__
+credentials-file: __HOME__/.cloudflared/__TUNNEL_ID__.json
+
+# Media generation is slow by nature — a Gemini music track blocks for up to
+# fifteen minutes on a synchronous route with no job id to resume from.
+originRequest:
+  connectTimeout: 30s
+  # Longer than GEMINI_WATCHDOG_TIMEOUT (900s), so the tunnel is never what
+  # gives up first: a lost call to POST /gemini/v1/music is a lost generation.
+  noTLSVerify: false
+
+ingress:
+  # `/agent` is dead from outside, deliberately.
+  #
+  # It is an unauthenticated WebSocket that drives this machine's signed-in
+  # Chrome — the most dangerous surface the gateway has. The extension connects
+  # to ws://127.0.0.1:8000/agent locally and never needs the tunnel, so the
+  # right amount of it to publish is none. This rule must come first; ingress
+  # matches top-down.
+  - hostname: __HOSTNAME__
+    path: ^/agent
+    service: http_status:404
+
+  # Everything else. WRAPPER_API_KEY guards the generation routes; the one
+  # deliberate exception is GET /flow/files/{name}, whose uuid4 names are
+  # unguessable and which the lab must be able to fetch to store an artifact.
+  - hostname: __HOSTNAME__
+    service: http://127.0.0.1:8000
+    originRequest:
+      # A synchronous music or research route can block for a quarter of an
+      # hour. Cloudflare's own edge caps a request at 100s unless the origin is
+      # streaming, which is why the long routes are polled rather than awaited.
+      connectTimeout: 30s
+
+  - service: http_status:404

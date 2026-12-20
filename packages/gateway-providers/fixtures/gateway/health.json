@@ -1,0 +1,117 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/health",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "1540",
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok",
+      "services": [
+        "gemini",
+        "chatgpt",
+        "flow",
+        "qwen",
+        "google-ai-mode"
+      ],
+      "providers": {
+        "gemini": {
+          "checked_at": 1789077446.3772578,
+          "ready": true,
+          "signed_out": false,
+          "detail": null,
+          "accounts": [
+            {
+              "account": "utsj5yh1-profile-2",
+              "ready": true,
+              "started": true,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            },
+            {
+              "account": "default-release",
+              "ready": true,
+              "started": false,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            },
+            {
+              "account": "hnjqmo7s-profile-1",
+              "ready": true,
+              "started": false,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            }
+          ],
+          "latency_ms": 25
+        },
+        "google-ai-mode": {
+          "checked_at": 1789077446.3772633,
+          "ready": false,
+          "signed_out": false,
+          "detail": "The Google AI Mode browser extension is not connected. Open Chrome, confirm the extension is enabled at chrome://extensions, and check that its options page points at this server with a token matching BROWSER_AGENT_TOKEN.",
+          "accounts": [],
+          "latency_ms": 25
+        },
+        "chatgpt": {
+          "checked_at": 1789077446.377216,
+          "ready": true,
+          "signed_out": false,
+          "detail": null,
+          "accounts": [
+            {
+              "account": "utsj5yh1-profile-2",
+              "ready": true,
+              "started": true,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            },
+            {
+              "account": "default-release",
+              "ready": true,
+              "started": false,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            },
+            {
+              "account": "hnjqmo7s-profile-1",
+              "ready": true,
+              "started": false,
+              "signed_out": false,
+              "cooling": false,
+              "active": 0,
+              "detail": null
+            }
+          ],
+          "latency_ms": 4770
+        },
+        "qwen": {
+          "checked_at": 1789077446.377248,
+          "ready": true,
+          "signed_out": false,
+          "detail": null,
+          "accounts": [],
+          "latency_ms": 6601
+        }
+      },
+      "keepalive_rounds": 1
+    }
+  },
+  "durationMs": 20,
+  "recordedAt": "2026-09-10T22:00:47.494Z"
+}

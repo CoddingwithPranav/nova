@@ -1,0 +1,201 @@
+# AI Home Lab — one origin, two upstreams.
+#
+# The dashboard is served at `/` and the API under `/api/`, on the same
+# hostname. That is not cosmetic: the dashboard authenticates with a Better
+# Auth *session cookie* issued by the API, and one origin makes that cookie
+# first-party. Two hostnames would need SameSite=None with all the third-party
+# cookie handling that implies, for no gain — nothing else consumes this API
+# from a browser.
+#
+# Written by scripts/deploy.sh. certbot --nginx adds the TLS directives and the
+# HTTP→HTTPS redirect in place, so this file is HTTP-only as generated.
+
+# Brute-force guard, keyed on the connecting address — a client cannot forge
+# it, where X-Forwarded-For it can (Better Auth's own limiter reads that one,
+# in memory). 5 sign-ins a minute per IP, the rest of auth 60. fail2ban
+# (deploy/fail2ban) bans an address that keeps hitting either.
+limit_req_zone $binary_remote_addr zone=auth_login:10m rate=5r/m;
+limit_req_zone $binary_remote_addr zone=auth_any:10m   rate=60r/m;
+limit_req_status 429;
+
+# Lets a proxied connection be upgraded to a WebSocket when the client asked,
+# and left alone when it did not. `proxy_set_header Connection "upgrade"`
+# unconditionally breaks ordinary keep-alive requests.
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __DOMAIN__;
+
+    # Must be at least ARTIFACT_MAX_BYTES, or a large upload dies at the proxy
+    # with a 413 that never reaches the API's own, more informative, limit.
+    client_max_body_size 1024m;
+
+    # No version in the Server header or error pages, and the headers a
+    # scanner flags as missing. SAMEORIGIN, not DENY: the dashboard frames its
+    # own previews and the gateway's noVNC. Every location inherits these
+    # because none sets an add_header of its own — one that does drops them.
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options    "nosniff" always;
+    add_header X-Frame-Options           "SAMEORIGIN" always;
+    add_header Referrer-Policy           "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy        "geolocation=(self), microphone=(self), camera=(self)" always;
+
+    # Generated media is large and this box is small; compressing an MP4 costs
+    # CPU and saves nothing. Text is worth it.
+    gzip on;
+    gzip_types application/json text/css application/javascript text/plain;
+    gzip_min_length 1024;
+
+    access_log /var/log/nginx/homelab.access.log;
+    error_log  /var/log/nginx/homelab.error.log;
+
+    # ── The job event stream ────────────────────────────────────────────────
+    #
+    # Declared before `/api/` so it wins: nginx prefers the longest matching
+    # prefix, and this one is longer.
+    #
+    # `proxy_buffering off` is the whole point. With buffering on — the default
+    # — nginx holds each server-sent event until its buffer fills, so the Jobs
+    # page shows nothing changing and no error appears anywhere. It is the
+    # single most common way this deployment looks broken while being up.
+    location /api/jobs/stream {
+        proxy_pass http://127.0.0.1:3001/jobs/stream;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection        '';
+        proxy_buffering off;
+        proxy_cache off;
+        # An idle lab emits nothing for a long time; the stream must survive it.
+        proxy_read_timeout 24h;
+    }
+
+    # ── Better Auth ─────────────────────────────────────────────────────────
+    #
+    # The one `/api/` path that is forwarded *without* stripping its prefix.
+    # Note the absent trailing slash on proxy_pass: the request reaches the app
+    # as `/api/auth/…`, unchanged.
+    #
+    # It has to be. Better Auth builds its router path from `baseURL`'s path
+    # plus `basePath`, so it only ever answers at the path it believes is
+    # public. Rewriting the prefix under it makes every auth route 404 with
+    # nothing in the log to explain it — the failure looks like a broken login
+    # form. Declared before `/api/` so the longer prefix wins.
+    # A coding agent's preview (docs/coding-agents.md): the key in the path is
+    # its only credential, and the API adds CSP sandbox so the page never runs
+    # with this origin's cookies. Its own block for streaming (a dev server's
+    # event stream, hot reload over WebSocket) and a long read timeout.
+    location /api/previews/ {
+        proxy_pass http://127.0.0.1:3001/previews/;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        # Never forward the lab's session to a preview, even as far as the API.
+        proxy_set_header Cookie            "";
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 1h;
+        client_max_body_size 50m;
+    }
+
+    # Every password and token sign-in route; the phone signs in here too.
+    # A regex location, so it wins over the `/api/auth/` prefix below.
+    location ~ ^/api/auth/(sign-in|forget-password|reset-password|request-password-reset|verify-email|change-password) {
+        limit_req zone=auth_login burst=5 nodelay;
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # Sign-up is closed on a deployment; users come from `pnpm users`, and
+    # bootstrap's first account goes to the API on loopback. Refused here as
+    # well, so an open door never depends on one env var.
+    location ^~ /api/auth/sign-up {
+        return 403;
+    }
+
+    location /api/auth/ {
+        limit_req zone=auth_any burst=30 nodelay;
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # ── The API ─────────────────────────────────────────────────────────────
+    #
+    # The trailing slash on proxy_pass is load-bearing: it strips `/api` before
+    # forwarding, so `/api/jobs` reaches the app as `/jobs`. Better Auth is
+    # mounted at `/auth` inside the app for the same reason — that makes its
+    # public path `/api/auth/...` rather than `/api/api/auth/...`.
+    location /api/ {
+        proxy_pass http://127.0.0.1:3001/;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+
+        # Stream uploads straight through to busboy rather than spooling the
+        # whole file to disk first. A gigabyte through /tmp on a 50 GB boot
+        # volume is a bad trade, and the API enforces its own size cap.
+        proxy_request_buffering off;
+
+        # Generous, because several tool routes are synchronous by design and a
+        # gateway chat answer can take five minutes.
+        proxy_connect_timeout 30s;
+        proxy_send_timeout    3600s;
+        proxy_read_timeout    3600s;
+    }
+
+    # ── The dashboard ───────────────────────────────────────────────────────
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Next.js dev-style HMR needs this in development; harmless in
+        # production and one less thing to change if you ever proxy a dev
+        # server through here.
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        $connection_upgrade;
+        proxy_read_timeout 300s;
+    }
+}
+
+# Any other Host — a scan by IP, a stray DNS name — gets nothing: no
+# certificate is offered on 443 (the handshake is refused, so the real
+# domain is not leaked through its certificate) and port 80 closes the
+# connection without a response.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    server_tokens off;
+    ssl_reject_handshake on;
+    return 444;
+}

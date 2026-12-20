@@ -1,0 +1,17 @@
+# The housekeeper: two files, no dependencies, and the only container in the
+# lab that can see the Docker socket. See docker/housekeeper/server.mjs for
+# what it is allowed to do with it.
+FROM node:24-bookworm-slim
+
+WORKDIR /app
+COPY docker/housekeeper/server.mjs docker/housekeeper/heal.mjs docker/housekeeper/restart.mjs ./
+
+# Root, and deliberately: the socket is owned by root:docker on the host and
+# the group id differs between hosts. Nothing else in here reads a file.
+ENV NODE_ENV=production PORT=9000
+EXPOSE 9000
+
+HEALTHCHECK --interval=60s --timeout=5s --start-period=5s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.mjs"]

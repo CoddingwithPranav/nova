@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/qwen/v1/images/generations",
+    "body": {
+      "prompt": "A red paper boat."
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "145",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "qwen-web-image",
+      "created": 1789077893,
+      "data": [
+        {
+          "url": "/files/3b0a3d6f994a435ea3615c66035c251b.png",
+          "revised_prompt": null
+        }
+      ],
+      "usage": null
+    }
+  },
+  "durationMs": 39605,
+  "recordedAt": "2026-09-10T22:04:53.055Z"
+}

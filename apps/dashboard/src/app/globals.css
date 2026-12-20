@@ -1,0 +1,695 @@
+@import 'tailwindcss';
+
+/*
+ * Instrument panel, not a SaaS dashboard.
+ *
+ * This block declares the token *names* — in Tailwind v4 a `--color-x` entry
+ * is what generates `bg-x`, `text-x`, `border-x`, and each of those compiles
+ * to `var(--color-x)` rather than to a literal. The values here are only the
+ * fallback: `packages/shared/src/themes.ts` is the source of every palette,
+ * and the `html[data-theme]` blocks the root layout injects outrank this one
+ * on specificity. Adding a colour means adding it there *and* here, or the
+ * utility class will not exist.
+ *
+ * The fallback is the instrument panel the lab shipped as: cold slate rather
+ * than pure black, because this runs on a screen beside the machine, often at
+ * night, and a blue-black ground keeps the signal colours readable without
+ * glare. It is no longer the only option — Settings → Appearance.
+ */
+@theme {
+  --color-ink: #0a0e14;
+  --color-panel: #111722;
+  --color-panel-raised: #161e2b;
+  --color-line: #1f2937;
+  --color-line-bright: #2b3a4d;
+
+  --color-text: #d8e1ec;
+  --color-text-dim: #8593a5;
+  --color-text-faint: #58657c;
+
+  /* Instrument cyan. The only accent — everything else is a job state. */
+  --color-signal: #4cc9f0;
+  --color-signal-dim: #1d5e75;
+
+  /*
+   * Telemetry series. Distinct from the job-state colours on purpose: a
+   * measurement is not a state. Validated for the dark surface — all three
+   * sit inside the OKLCH lightness band, clear 3:1 contrast, and separate
+   * under deuteranopia (worst adjacent pair dE 11.1).
+   */
+  --color-trace-cpu: #3f90dd;
+  --color-trace-gpu: #c6589c;
+  --color-trace-memory: #4ea954;
+
+  /*
+   * The platforms' own brand colours, for the Performance page and nowhere
+   * else — a brand colour is an identity, not a state. In fixed order
+   * YouTube, Facebook, Instagram, TikTok every adjacent pair clears the
+   * colour-vision checks (worst dE 22.6) and 3:1 on the ink surface.
+   * TikTok's cyan sits above the lightness band the validator prefers; it is
+   * kept as the brand's, and every series is also named directly.
+   */
+  --color-brand-youtube: #ff0000;
+  --color-brand-instagram: #e1306c;
+  --color-brand-facebook: #0866ff;
+  --color-brand-tiktok: #25f4ee;
+
+  /* One colour per job state, used identically everywhere they appear. */
+  --color-state-queued: #8593a5;
+  --color-state-running: #4cc9f0;
+  --color-state-completed: #52d9a0;
+  --color-state-failed: #ff6b6b;
+  --color-state-cancelled: #d9a441;
+  /* Waiting on a person. Violet rather than a warm tone: it is not a warning,
+     it is a queue somebody has to work through. */
+  --color-state-waiting: #a78bfa;
+  /* A node that has not started. Lighter than --color-line-bright on purpose:
+     the minimap draws it over the panel under a translucent mask, and a token
+     that reads at full size disappears at 150 pixels wide. */
+  --color-state-pending: #6b7d94;
+
+  /*
+   * A node's category on the canvas. Muted, and the reason has not changed:
+   * the saturated colours belong to execution state, and a category must
+   * never compete with whether a node is running.
+   */
+  --color-category-ai: #b0a0c8;
+  --color-category-generation: #c98fa6;
+  --color-category-media: #8fc9b4;
+  --color-category-network: #7fb3d5;
+  --color-category-document: #a8b8c8;
+  --color-category-publishing: #c9a17f;
+  --color-category-browser: #9fb8cc;
+  --color-category-utility: #98a4b6;
+
+  /* The phone's type: Sora to display, Plus Jakarta Sans to read. */
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Code only — JSON, logs, raw text. A label is never monospace. */
+  --font-code: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
+
+  /* The phone's radii (apps/mobile/src/theme/spacing.ts): a glass card is
+     radius.xl, a tile 22. */
+  --radius-panel: 20px;
+}
+
+/*
+ * React Flow's own chrome, in the lab's colours.
+ *
+ * The library ships a `--xy-*` contract: every rule in its stylesheet reads
+ * `var(--xy-thing, var(--xy-thing-default))`, so setting the un-suffixed name
+ * overrides it wherever it is used. That is the whole seam — one block here
+ * themes the canvas background, the controls, the minimap, the attribution and
+ * every edge and handle the app does not paint itself.
+ *
+ * It is NOT inside `@layer base`, and that is load-bearing. Tailwind v4 puts
+ * its utilities in a cascade layer, and unlayered CSS beats layered CSS
+ * whatever the specificity or order — so `@xyflow/react/dist/style.css`, which
+ * is unlayered, wins over a `bg-ink` class on the same element. A canvas that
+ * stayed React Flow's `#141414` on every theme was exactly that: the class was
+ * being applied and losing, silently.
+ *
+ * `colorMode` on the <ReactFlow> element follows the theme's scheme, which is
+ * what picks the library's defaults for anything not listed here.
+ */
+.react-flow {
+  --xy-background-color: var(--color-ink);
+  --xy-background-pattern-color: var(--color-line);
+
+  /* The app paints its own edges (`graph-mapping.ts`); these are the fallback
+     for a connection being dragged and for anything it does not style. */
+  --xy-edge-stroke: var(--color-line-bright);
+  --xy-edge-stroke-selected: var(--color-signal);
+  --xy-connectionline-stroke: var(--color-signal);
+  --xy-edge-label-background-color: var(--color-panel);
+  --xy-edge-label-color: var(--color-text);
+
+  --xy-handle-background-color: var(--color-signal);
+  --xy-handle-border-color: var(--color-ink);
+
+  --xy-selection-background-color: color-mix(in srgb, var(--color-signal) 10%, transparent);
+  --xy-selection-border: 1px dotted var(--color-signal);
+
+  /* The icon is `fill: currentColor`, so the button's colour carries it. */
+  --xy-controls-button-background-color: var(--color-panel);
+  --xy-controls-button-background-color-hover: var(--color-panel-raised);
+  --xy-controls-button-color: var(--color-text-dim);
+  --xy-controls-button-color-hover: var(--color-text);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-controls-box-shadow: 0 0 0 1px var(--color-line);
+
+  --xy-minimap-background-color: var(--color-ink);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  --xy-minimap-mask-stroke-color: var(--color-line-bright);
+  --xy-minimap-node-background-color: var(--color-state-pending);
+  --xy-minimap-node-stroke-color: var(--color-line-bright);
+
+  --xy-attribution-background-color: color-mix(in srgb, var(--color-panel) 75%, transparent);
+
+  --xy-node-color: var(--color-text);
+  --xy-node-background-color: var(--color-panel);
+  --xy-node-border: 1px solid var(--color-line);
+  --xy-node-boxshadow-selected: 0 0 0 1px var(--color-signal);
+  --xy-node-group-background-color: color-mix(in srgb, var(--color-panel) 40%, transparent);
+
+  --xy-resize-background-color: var(--color-signal);
+}
+
+/*
+ * The one piece of its chrome with no variable behind it. The library's own
+ * `.react-flow__attribution a { color: #999 }` has identical specificity and
+ * is loaded after this file, so it needs one more class to win.
+ */
+.react-flow .react-flow__attribution a {
+  color: var(--color-text-faint);
+}
+
+/*
+ * Every dropdown's arrow: the browser's own sits flush against the far edge
+ * and ignores the theme. This one is a chevron drawn from two gradients in the
+ * text's own colour, inset from the edge, with room kept for it so a long
+ * option never runs underneath. Unlayered on purpose: it must win over each
+ * select's `px-*` utility for the right-hand padding.
+ */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) calc(50% + 1px),
+    calc(100% - 12px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.25rem;
+}
+
+@layer base {
+  /*
+   * The phone's ambient glow (apps/mobile Screen's `Ambient`): the theme's own
+   * signal, very faint, pooled at the top and at one corner, so the glass
+   * panels above it have something to be glass over. Mixed from tokens, never
+   * a literal, so every theme draws its own.
+   */
+  body {
+    background-color: var(--color-ink);
+    /* Ambient.tsx's `page` variant: a wash from the top, a horizon rising
+       from the bottom edge. */
+    background-image:
+      radial-gradient(ellipse 80% 30% at 52% 0%, color-mix(in oklab, var(--color-signal) 16%, transparent), color-mix(in oklab, var(--color-signal-dim) 8%, transparent) 35%, transparent 75%),
+      radial-gradient(ellipse 80% 18% at 50% 100%, color-mix(in oklab, var(--color-signal) 14%, transparent), color-mix(in oklab, var(--color-signal-dim) 8%, transparent) 30%, transparent 70%);
+    background-attachment: fixed;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The Overview has no wash from the top: its light is `.home-glow`. */
+  body:has([data-ambient='home']) {
+    background-image: none;
+  }
+
+  /* Telemetry must not reflow as digits change — the phone's `tabularNums`. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* The browser's own surfaces carry the theme too. */
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-signal) 35%, transparent);
+    color: var(--color-text);
+  }
+  input,
+  textarea {
+    caret-color: var(--color-signal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-ink);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border: 2px solid var(--color-ink);
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-line-bright);
+  }
+}
+
+@layer components {
+  /* An eyebrow labels a readout the way a panel silkscreen does. */
+  /* The phone's `micro` variant: small, semibold, a touch of tracking. */
+  .eyebrow {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--color-text-faint);
+  }
+
+  /*
+   * Glass, as the phone draws it: the theme's panel at an alpha the ambient
+   * glow shows through, a hairline that catches light along the top, and no
+   * blur — a blurred card is harder to read than the same card solid.
+   */
+  .panel {
+    /* colorsOf(theme).glass.fill / .border. Plain colour-mix, never
+       light-dark(): Lightning CSS rewrites that into variables keyed on a
+       color-scheme it never sees (the themes set it in their own injected
+       block), and the whole declaration came out invalid — no fill, no
+       border, on every panel. */
+    background-color: color-mix(in oklab, var(--color-panel) 70%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-line-bright) 62%, transparent);
+    border-radius: var(--radius-panel);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-text) 6%, transparent);
+  }
+
+  /* A raised glass surface: the nav, a drawer, the prompt pill. */
+  .glass {
+    /* glass.fillRaised — see .panel on why this is not light-dark(). */
+    background-color: color-mix(in oklab, var(--color-panel-raised) 82%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-line-bright) 62%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-text) 7%, transparent);
+  }
+
+  /* A text field in Workboard and Momentum forms: one shape for every input. */
+  .input {
+    width: 100%;
+    min-height: 2.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-panel);
+    padding: 0 0.75rem;
+    font-size: 13px;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color 150ms;
+  }
+  .input::placeholder {
+    color: var(--color-text-faint);
+  }
+  .input:focus {
+    border-color: color-mix(in oklab, var(--color-signal) 60%, transparent);
+  }
+
+  /* The signal's soft glow, as the phone's `theme.glow` gives the pill. */
+  /* Below the pill only: shifted down by as much as it is pulled in, so its
+     blur never reaches the top edge — fully clear above, a glow beneath. */
+  .glow-signal {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-signal) 35%, transparent),
+      0 18px 26px -16px color-mix(in oklab, var(--color-signal) 55%, transparent);
+  }
+}
+
+/*
+ * Ambient.tsx's `home` variant: light rising from the bottom edge, fully
+ * clear by the top. Drawn *behind* the content as a plain gradient — never
+ * blended: Chrome composites a `mix-blend-mode` layer differently wherever a
+ * WebGL canvas overlaps it, so a screen-blended glow came out stronger outside
+ * the orb's box than inside it, and drew that box onto the page.
+ */
+.home-glow {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% 100%, color-mix(in oklab, var(--color-signal) 26%, transparent), transparent 70%),
+    linear-gradient(to top, color-mix(in oklab, var(--color-signal-dim) 22%, transparent), transparent 55%);
+}
+
+/*
+ * The Ask pill: the app's glass, a touch more raised than the panels around
+ * it, and a hairline that turns to the accent — with a soft ring of it — while
+ * someone types. No gradient fill and no glow beneath: both read as a smear
+ * beside the one control the page exists for.
+ */
+.home-pill {
+  background-color: color-mix(in oklab, var(--color-panel-raised) 88%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-line-bright) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-text) 7%, transparent),
+    0 10px 30px -18px rgb(0 0 0 / 0.6);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.home-pill:focus-within {
+  border-color: color-mix(in oklab, var(--color-signal) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-text) 7%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--color-signal) 14%, transparent),
+    0 10px 30px -18px rgb(0 0 0 / 0.6);
+}
+
+/*
+ * The home screen's one entrance, the phone's: the words rise into place,
+ * then the chips and the week fade in a beat later. Exponential ease-out,
+ * from a state that is already nearly there, and none at all for a person
+ * who asked for less motion.
+ */
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes home-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Opacity only: a transform would isolate the section and stop its screen
+   blend from reaching the page behind it. */
+@keyframes home-orb {
+  from {
+    opacity: 0;
+  }
+}
+.home-rise {
+  animation: home-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.home-fade {
+  animation: home-fade 360ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+.home-orb {
+  animation: home-orb 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-rise,
+  .home-fade,
+  .home-orb {
+    animation: none;
+  }
+}
+
+/*
+ * The conversation's entrances: a message or a work card rises into place,
+ * Activity slides in from the right the first time it has something. Opacity
+ * and a short move, exponential ease-out, nothing at all for reduced motion.
+ */
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+@keyframes dot-wave {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.chat-in {
+  animation: chat-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.panel-in {
+  animation: panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.dot-wave > span {
+  animation: dot-wave 1.2s ease-in-out infinite;
+}
+.dot-wave > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dot-wave > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-in,
+  .panel-in,
+  .dot-wave > span {
+    animation: none;
+  }
+}
+
+/*
+ * The welcome's motion. Each step plays its entrance once — the headline
+ * rises, the sentence follows, the illustration's parts pop in turn — and the
+ * illustrations that show a process keep a slow loop: nodes lighting along a
+ * chain, gauges breathing, a retry turning. Opacity, a short move and a soft
+ * glow; nothing at all for reduced motion. No transform on the orb's wrapper:
+ * it would isolate the canvas from the page's light.
+ */
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+@keyframes welcome-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+@keyframes welcome-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes welcome-node {
+  0%,
+  100% {
+    border-color: color-mix(in oklab, var(--color-line-bright) 40%, transparent);
+    color: var(--color-text-dim);
+    box-shadow: none;
+  }
+  12%,
+  30% {
+    border-color: var(--color-signal);
+    color: var(--color-signal);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-signal) 14%, transparent), 0 8px 24px -10px var(--color-signal);
+  }
+}
+@keyframes welcome-edge {
+  0% {
+    transform: translateX(-100%);
+  }
+  25%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes welcome-gauge {
+  0%,
+  100% {
+    width: 28%;
+  }
+  50% {
+    width: 72%;
+  }
+}
+@keyframes welcome-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.welcome-orb {
+  animation: welcome-fade 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.welcome-rise {
+  animation: welcome-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.welcome-rise-late {
+  animation: welcome-rise 640ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.welcome-art {
+  animation: welcome-fade 400ms ease-out both;
+}
+.welcome-pop,
+.welcome-tick {
+  animation: welcome-pop 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.welcome-line {
+  animation: welcome-fade 600ms ease-out 300ms both;
+}
+.welcome-node {
+  animation: welcome-node 2.2s ease-in-out infinite;
+}
+.welcome-edge {
+  animation: welcome-edge 2.2s ease-in-out infinite;
+}
+.welcome-gauge {
+  animation: welcome-gauge 3.2s ease-in-out infinite;
+}
+.welcome-spin {
+  animation: welcome-spin 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-orb,
+  .welcome-rise,
+  .welcome-rise-late,
+  .welcome-art,
+  .welcome-pop,
+  .welcome-tick,
+  .welcome-line,
+  .welcome-node,
+  .welcome-edge,
+  .welcome-gauge,
+  .welcome-spin {
+    animation: none;
+  }
+  .welcome-gauge {
+    width: 48%;
+  }
+}
+
+/* The running state pulses; nothing else moves on its own. */
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.pulse {
+  animation: signal-pulse 1.6s ease-in-out infinite;
+}
+
+/*
+ * A job that is working but cannot say how far along it is. The bar slides
+ * rather than fills, so it reads as activity instead of as a position.
+ */
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-slide 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+
+  /* Still distinguishable from a determinate bar, without the movement. */
+  .progress-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Momentum's motion (components/mo). One rise for anything that arrives, a
+ * confetti fall for a real milestone, the breathing circle, and a slow drift
+ * that keeps the world alive. Everything stops under reduced motion — the
+ * state is still shown, it just does not move.
+ */
+@keyframes mo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mo-rise {
+  animation: mo-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes mo-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), 105vh, 0) rotate(540deg);
+    opacity: 0.2;
+  }
+}
+.mo-confetti span {
+  position: absolute;
+  top: 0;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation-name: mo-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: both;
+}
+@keyframes mo-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+.mo-drift {
+  animation: mo-drift 38s ease-in-out infinite alternate;
+}
+@keyframes mo-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.mo-bob {
+  animation: mo-bob 3.2s ease-in-out infinite;
+}
+@keyframes mo-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.mo-twinkle {
+  animation: mo-twinkle 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mo-rise,
+  .mo-drift,
+  .mo-bob,
+  .mo-twinkle,
+  .mo-confetti span {
+    animation: none !important;
+  }
+  .mo-confetti {
+    display: none;
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/flow/v1/options",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "514",
+      "content-type": "application/json"
+    },
+    "body": {
+      "account": "utsj5yh1-profile-2",
+      "video": {
+        "source": {
+          "options": [
+            "Frames",
+            "Ingredients"
+          ],
+          "selected": "Ingredients"
+        },
+        "aspect_ratio": {
+          "options": [
+            "16:9",
+            "9:16"
+          ],
+          "selected": "9:16"
+        },
+        "resolution": {
+          "options": [
+            "360p",
+            "720p"
+          ],
+          "selected": "720p"
+        },
+        "duration": {
+          "options": [
+            "4s",
+            "6s",
+            "8s",
+            "10s"
+          ],
+          "selected": "8s"
+        },
+        "output_count": {
+          "options": [
+            "x1",
+            "x2",
+            "x3",
+            "x4"
+          ],
+          "selected": "x1"
+        }
+      },
+      "image": {
+        "aspect_ratio": {
+          "options": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "selected": "9:16"
+        },
+        "output_count": {
+          "options": [
+            "x1",
+            "x2",
+            "x3",
+            "x4"
+          ],
+          "selected": "x1"
+        }
+      }
+    }
+  },
+  "durationMs": 12941,
+  "recordedAt": "2026-09-10T22:01:00.478Z"
+}

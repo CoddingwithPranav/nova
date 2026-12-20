@@ -1,0 +1,55 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+
+# Local APK build artifacts
+*.apk
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+
+# generated native folders
+/ios
+/android
+
+
+# sherpa-onnx, fetched by scripts/fetch-sherpa.sh
+/modules/audio-route/android/libs/
+/modules/audio-route/android/src/main/jniLibs/
+
+# Firebase config for push — the operator's own project (docs/mobile.md, Push).
+google-services.json
+# A Firebase service-account key is uploaded with `eas credentials`, never committed.
+*firebase-adminsdk*.json

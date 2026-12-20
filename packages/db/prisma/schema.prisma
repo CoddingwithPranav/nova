@@ -1,0 +1,2305 @@
+// Home Lab data model.
+//
+// The database is the source of truth for job history, artifacts, and the
+// audit trail. BullMQ is transport only — it evicts completed jobs on its own
+// schedule, so nothing durable may live there alone.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/client"
+}
+
+// Prisma 7 removed `url` from the datasource block: the connection string
+// lives in prisma.config.ts for the CLI, and is passed to the PrismaPg driver
+// adapter at runtime (see src/client.ts).
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth (schema shape required by Better Auth) ─────────────────────────────
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  apiKeys      ApiKey[]
+  jobs         Job[]
+  workflows    Workflow[]
+  workflowRuns WorkflowRun[]
+  credentials  Credential[]
+  devices      Device[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  /// Added by Better Auth 1.7 — identifies the issuing provider instance.
+  issuer                String
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Machine access for the CLI and scripted job submission.
+/// Only the hash is stored; the plaintext key is shown once at creation.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique
+  prefix     String
+  userId     String
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("api_key")
+}
+
+// ─── Tools ───────────────────────────────────────────────────────────────────
+
+enum ToolHealthStatus {
+  HEALTHY
+  DEGRADED
+  UNAVAILABLE
+  UNKNOWN
+}
+
+/// Operational state for a tool. Behaviour lives in code (the ToolRegistry in
+/// packages/tool-sdk); this row only records what an operator has toggled and
+/// the last health probe result.
+model Tool {
+  id              String           @id
+  enabled         Boolean          @default(true)
+  healthStatus    ToolHealthStatus @default(UNKNOWN)
+  healthMessage   String?
+  healthCheckedAt DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  jobs Job[]
+
+  @@map("tool")
+}
+
+// ─── Jobs ────────────────────────────────────────────────────────────────────
+
+enum JobStatus {
+  QUEUED
+  RESERVED
+  RUNNING
+  /// Parked at a human approval gate.
+  ///
+  /// The row exists from the moment the node is parked so the queue has
+  /// something to show — before this, a waiting approval had no Job at all and
+  /// was invisible on the Jobs page. It is **never enqueued** while WAITING,
+  /// holds no worker slot and no resource reservation, so ADR 0016's actual
+  /// argument is untouched; it becomes QUEUED when a decision arrives, which
+  /// keeps `nodeRunId` unique and lets one Job span the node's whole life
+  /// (ADR 0019).
+  ///
+  /// The admission loop scans QUEUED and the orphan sweep scans
+  /// RUNNING/RESERVED, so neither touches it.
+  WAITING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model Job {
+  id       String    @id @default(cuid())
+  toolId   String
+  status   JobStatus @default(QUEUED)
+  progress Int       @default(0)
+
+  input  Json
+  output Json?
+  error  String?
+
+  /// Presentation detail beside the output — an HTTP status, a duration, a
+  /// model name. Kept out of `output` so it never appears in the binding
+  /// picker and never widens what a downstream node may depend on.
+  metadata    Json?
+  /// A stable, machine-readable failure reason beside the human `error` text,
+  /// so a failure can be recognised without matching on prose.
+  errorCode   String?
+  /// What the operator should actually do about it, when the tool knows.
+  remediation String?
+
+  /// What the running tool chose to remember across its own attempts — for a
+  /// gateway generation, the job id the gateway issued, so a retry after a
+  /// worker crash resumes that render rather than paying for a second one
+  /// (docs/adr/0023). Written durably the moment it is known; cleared when the
+  /// job completes, and deliberately kept on failure so "Retry failed nodes"
+  /// can still collect a generation that outlived the deadline.
+  checkpoint Json?
+
+  attempts Int @default(0)
+  priority Int @default(5)
+
+  /// Why the scheduler has not admitted this job yet, e.g. "waiting for 12000 MB
+  /// VRAM". Shown verbatim in the dashboard so a queued job is never a mystery.
+  blockedReason String?
+
+  /// Earliest moment the scheduler may admit this job. Set when a retryable
+  /// failure backs off, so a retry re-enters through admission like any other
+  /// job rather than bypassing the resource budget.
+  scheduledFor DateTime?
+
+  /// When this job first stopped on an upstream outage — the AI gateway
+  /// unreachable, or every account on it signed out. A job failing that way is
+  /// parked back in QUEUED without spending an attempt, and the gateway watcher
+  /// releases it the moment the upstream answers; it fails only once the
+  /// outage has lasted past its limit (docs/adr/0028). Null otherwise, and
+  /// cleared whenever the job next succeeds, fails for another reason, or is
+  /// reset by "Retry failed nodes".
+  outageSince DateTime?
+
+  /// Set when this job executes one node of a workflow run. A manual run leaves
+  /// it null. Node execution deliberately reuses the Job pipeline rather than
+  /// duplicating it — see docs/adr/0005-a-node-run-is-a-job.md.
+  nodeRunId String? @unique
+
+  /// Which workflow and node `POST /workflows/:id/nodes/:nodeId/test` was
+  /// testing, when this job is a bare node test rather than a manual run or a
+  /// real `NodeRun` (ADR 0017 — a test job has `nodeRunId` null on purpose, so
+  /// this is a *different* pointer, not a substitute for it). Both null for
+  /// every other job.
+  ///
+  /// What it is for: resolving a downstream node's bindings for its own test
+  /// without first doing a full workflow Run. Binding resolution already reads
+  /// the newest completed `NodeRun` per source node; it now also considers the
+  /// newest completed job with a matching `(testWorkflowId, testNodeId)` and
+  /// takes whichever is actually newer, so testing node A and then node B
+  /// (bound to A) works without A ever having been part of a recorded run.
+  testWorkflowId String?
+  testNodeId     String?
+
+  /// Deduplication for tools with external side effects. Two submissions with
+  /// the same key resolve to the same job instead of running twice (§40).
+  idempotencyKey String?
+
+  userId     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  tool         Tool            @relation(fields: [toolId], references: [id])
+  user         User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  nodeRun      NodeRun?        @relation(fields: [nodeRunId], references: [id], onDelete: SetNull)
+  /// SetNull, not Cascade: deleting a workflow must not take job history with
+  /// it — the job still ran, and still cost quota — it just stops pointing
+  /// anywhere. Same reasoning as `nodeRun`'s own SetNull above.
+  testWorkflow Workflow?       @relation(fields: [testWorkflowId], references: [id], onDelete: SetNull)
+  events       JobEvent[]
+  artifacts    Artifact[]
+  lease        ResourceLease?
+  posts        PublishedPost[]
+
+  @@unique([toolId, idempotencyKey])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([toolId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  /// The scheduler's admission scan: oldest highest-priority QUEUED jobs first.
+  @@index([status, priority, createdAt])
+  @@index([status, scheduledFor])
+  /// The gateway watcher's scan for parked jobs.
+  @@index([outageSince])
+  /// Binding resolution's own lookup: the newest completed test of one node in
+  /// one workflow.
+  @@index([testWorkflowId, testNodeId, status, createdAt(sort: Desc)])
+  @@map("job")
+}
+
+enum JobEventLevel {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+}
+
+/// Append-only progress and log trail. Drives the job detail timeline.
+model JobEvent {
+  id        String        @id @default(cuid())
+  jobId     String
+  level     JobEventLevel @default(INFO)
+  message   String
+  progress  Int?
+  createdAt DateTime      @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  // The log viewer's own ordering, and what a purge by age filters on. This is
+  // by a wide margin the largest table in the schema — every job writes several
+  // rows and DEBUG lines dominate — so "delete everything older than a week"
+  // without this index is a sequential scan over all of it.
+  @@index([createdAt])
+  // "Clear the DEBUG chatter", which is the purge anyone actually runs.
+  @@index([level, createdAt])
+  @@map("job_event")
+}
+
+enum ArtifactKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  TEXT
+  JSON
+  OTHER
+}
+
+/// Where an artifact's row is relative to its bytes.
+///
+/// An object store write cannot join a database transaction, so the row is
+/// written first as PENDING and promoted once the bytes are up. A row that is
+/// still PENDING long after its job ended is the evidence a write failed
+/// halfway, which is what the reconciler resolves.
+enum ArtifactStatus {
+  PENDING
+  READY
+  DELETING
+}
+
+/// Where an artifact's bytes came from. A tool wrote it (`JOB`), or an operator
+/// handed it to the lab through the Files page or an asset picker (`UPLOAD`).
+/// See docs/adr/0020-an-uploaded-file-is-an-artifact-without-a-job.md.
+enum ArtifactSource {
+  JOB
+  UPLOAD
+}
+
+/// A file the lab holds. Bytes live at `storageKey` in the configured
+/// StorageAdapter; they are served through an authenticated API route, never
+/// static-served from disk.
+model Artifact {
+  id         String         @id @default(cuid())
+  /// Null exactly when `source` is `UPLOAD`: an uploaded file has no owning job
+  /// and never acquires one. Every other row still answers "which job wrote
+  /// this?", which is what makes history and cleanup answerable.
+  jobId      String?
+  source     ArtifactSource @default(JOB)
+  kind       ArtifactKind
+  filename   String
+  storageKey String
+  mimeType   String
+  /// BigInt, not Int: a 2 GB video is an ordinary artifact and would overflow.
+  bytes      BigInt         @default(0)
+  metadata   Json?
+  status     ArtifactStatus @default(PENDING)
+  /// Which StorageAdapter holds the bytes, so rows written against different
+  /// backends can coexist while a migration runs.
+  backend    String         @default("local")
+  /// Empty where the backend has no such concept, as the local adapter does
+  /// not. Not nullable: Postgres treats NULLs as distinct in a unique index, so
+  /// a nullable bucket would quietly exempt every local row from the constraint
+  /// below — which is the exact case it exists to catch.
+  bucket     String         @default("")
+  /// The provider's entity tag. Verifies a migrated copy against its original.
+  checksum   String?
+  createdAt  DateTime       @default(now())
+
+  job Job? @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  savedApp SavedApp?
+
+  @@unique([backend, bucket, storageKey])
+  @@index([jobId])
+  /// The asset picker's "uploads only" filter, newest-first.
+  @@index([source, createdAt(sort: Desc)])
+  @@index([kind, createdAt(sort: Desc)])
+  /// The Files page's default view is unfiltered and newest-first, which the
+  /// composite index above cannot serve.
+  @@index([createdAt(sort: Desc)])
+  /// The reconciler sweeps for rows that never reached READY.
+  @@index([status])
+  @@map("artifact")
+}
+
+// ─── Workflows ───────────────────────────────────────────────────────────────
+
+/// A saved automation. The definition is versioned separately so that a run
+/// can always be replayed against the exact graph it started with
+/// (docs/workflow-execution.md).
+/// How often a schedule fires.
+enum ScheduleKind {
+  ONCE
+  INTERVAL
+  DAILY
+  WEEKLY
+  /// A five-field expression, evaluated in the schedule's own timezone.
+  CRON
+  /// One seat in a shared timetable: slots every `intervalMinutes` from
+  /// `runAt`, dealt round-robin to `rotationSize` workflows; this one takes
+  /// seat `rotationIndex`. A skipped weekday's slots are not dealt at all.
+  ROTATION
+}
+
+/// How a webhook request proves it is genuine.
+enum WebhookAuthMode {
+  NONE
+  HMAC_SHA256
+  BEARER
+}
+
+/// Whether the caller waits for the run to finish.
+enum WebhookResponseMode {
+  ASYNC
+  SYNC
+}
+
+model Workflow {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  userId      String?
+
+  /// Denormalised pointer to the newest version, so listing does not need a
+  /// correlated subquery per row.
+  /// A graph Nova wrote and ran for one request, not yet kept. Hidden from the
+  /// Automation list and deleted at `draftExpiresAt` unless the operator saves
+  /// it from Nova's save card — so a one-off question does not leave a
+  /// permanent automation behind, and a good one is a click from staying.
+  draft          Boolean   @default(false)
+  draftExpiresAt DateTime?
+  currentVersion Int       @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  versions  WorkflowVersion[]
+  runs      WorkflowRun[]
+  webhooks  WebhookEndpoint[]
+  schedules WorkflowSchedule[]
+  /// Bare node-test jobs this workflow's nodes produced — see `Job.testWorkflowId`.
+  testJobs  Job[]
+
+  /// Names are unique, so the list is not three rows called "New automation".
+  /// Enforced here rather than only in the service, because a frontend check
+  /// cannot make it true and two concurrent creates can both pass one.
+  ///
+  /// Deliberately global rather than per-user: `userId` is nullable, and
+  /// Postgres treats NULLs as distinct in a unique index — so `@@unique([userId,
+  /// name])` would let unlimited duplicates through for the null owner, which
+  /// in this single-operator lab is every row. Same trap as `Artifact.bucket`.
+  @@unique([name])
+  @@index([userId])
+  @@index([updatedAt(sort: Desc)])
+  @@index([draft, draftExpiresAt])
+  @@map("workflow")
+}
+
+/// An immutable snapshot of a graph. Editing a workflow appends a version; it
+/// never rewrites one, because runs reference versions by id.
+model WorkflowVersion {
+  id         String   @id @default(cuid())
+  workflowId String
+  version    Int
+  /// WorkflowGraph JSON, validated by workflowGraphSchema in @homelab/shared.
+  graph      Json
+  createdAt  DateTime @default(now())
+
+  workflow Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  runs     WorkflowRun[]
+
+  @@unique([workflowId, version])
+  @@map("workflow_version")
+}
+
+enum WorkflowRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+/// How a run was started. Only MANUAL and API are wired; the others exist so
+/// adding a trigger later needs no migration (§18).
+enum WorkflowTrigger {
+  MANUAL
+  API
+  WEBHOOK
+  SCHEDULE
+  EVENT
+}
+
+/// One execution of one workflow version.
+model WorkflowRun {
+  id                String            @id @default(cuid())
+  workflowId        String
+  workflowVersionId String
+  status            WorkflowRunStatus @default(QUEUED)
+  trigger           WorkflowTrigger   @default(MANUAL)
+  triggerPayload    Json?
+  /// Priority inherited by every node job in this run.
+  priority          Int               @default(5)
+  error             String?
+
+  /// When this failed run re-runs its failed nodes on its own (ADR 0034).
+  /// Set on a run whose every failure was transient-shaped, and cleared by
+  /// the leader that claims it.
+  autoRetryAt DateTime?
+
+  /// When it did. Written in the same update that schedules the re-run and
+  /// never cleared, so this is the once-only stamp — `autoRetryAt` cannot be,
+  /// since claiming it is what sets it back to null. Kept out of
+  /// `triggerPayload`, which is the trigger's own data and is replayed.
+  autoRetriedAt DateTime?
+
+  /// How many times this run has re-run itself (ADR 0034, amended
+  /// 2026-10-03): every ten minutes while each failure is transient, up to
+  /// `AUTO_RETRY_LIMIT`, not once — an account cooling down left a film failed
+  /// for good after its single re-run.
+  autoRetries Int @default(0)
+
+  userId     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  workflow  Workflow          @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  version   WorkflowVersion   @relation(fields: [workflowVersionId], references: [id])
+  user      User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  approvals ApprovalRequest[]
+  nodeRuns  NodeRun[]
+  posts     PublishedPost[]
+
+  @@index([workflowId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@index([autoRetryAt])
+  @@map("workflow_run")
+}
+
+enum NodeRunStatus {
+  PENDING
+  QUEUED
+  RESERVED
+  RUNNING
+  /// Parked on a person. Holds no worker slot and no resource reservation,
+  /// which is the whole reason an approval gate is an engine state rather than
+  /// a tool that blocks (ADR 0016).
+  WAITING
+  COMPLETED
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
+/// What a reviewer decided.
+///
+/// Four outcomes rather than a boolean, because "no" is not one thing: a
+/// rejection ends the piece, a regeneration asks for another attempt at the
+/// same brief, and a change request asks for a specific edit. The last two
+/// carry feedback that a downstream node binds to, and all three route
+/// differently — which is what conditional edges exist for (ADR 0019).
+///
+/// EXPIRED and CANCELLED are terminal states that no human chose: the first
+/// when a timeout elapsed, the second when the run was cancelled underneath a
+/// waiting gate.
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+  REGENERATE
+  CHANGES_REQUESTED
+  EXPIRED
+  CANCELLED
+}
+
+/// The DAG state of one node within one run. Distinct from Job: a node may be
+/// PENDING or SKIPPED without ever having a job, and a retry creates a second
+/// job against the same node run.
+model NodeRun {
+  id            String        @id @default(cuid())
+  workflowRunId String
+  /// Node id from the graph JSON — stable across versions if unchanged.
+  nodeId        String
+  toolId        String
+  status        NodeRunStatus @default(PENDING)
+  attempts      Int           @default(0)
+
+  /// Input after literals and bindings were resolved. Kept for reproducibility.
+  resolvedInput Json?
+  output        Json?
+  /// Mirrors Job.metadata for a node execution, so the run view can render a
+  /// node's detail without joining through to the job.
+  metadata      Json?
+  error         String?
+  errorCode     String?
+  remediation   String?
+  /// Denormalised from finishedAt - startedAt. Stored because the run list
+  /// sorts and aggregates on it, and recomputing it per row per request is
+  /// the kind of thing that only shows up once there is real history.
+  durationMs    Int?
+
+  queuedAt   DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  run      WorkflowRun      @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+  job      Job?
+  approval ApprovalRequest?
+
+  @@unique([workflowRunId, nodeId])
+  @@index([workflowRunId, status])
+  @@map("node_run")
+}
+
+/// A run parked waiting for a person to decide.
+///
+/// A row rather than Redis state, for the same reason schedules are rows
+/// (ADR 0014): an in-flight approval must survive a restart, and the decision —
+/// who made it, when, and why — is worth keeping with the run afterwards.
+///
+/// One per node run, enforced by the unique index: advancing a run twice must
+/// not create a second request for the same gate.
+model ApprovalRequest {
+  id            String           @id @default(cuid())
+  nodeRunId     String           @unique
+  workflowRunId String
+  nodeId        String
+  title         String
+  instructions  String           @default("")
+  decision      ApprovalDecision @default(PENDING)
+  /// What the node was given, so a reviewer can see what they are approving
+  /// without opening every upstream node.
+  context       Json?
+
+  /// The artifact ids of what is being reviewed: the gate's own file
+  /// bindings, plus whatever the nodes directly upstream of it produced.
+  /// Stored when the run parks, because the graph and the outputs are in
+  /// hand then and nowhere near the Approvals page later.
+  attachments Json?
+
+  /// The upload kit: per platform, the title, caption, description, tags,
+  /// hashtags, settings and files a person needs to post by hand
+  /// (docs/upload-kit.md). Null when the gate was not given one.
+  kit Json?
+
+  /// Which channel carried this to a human — "dashboard", "discord".
+  ///
+  /// Recorded rather than inferred, because a request created for Discord and
+  /// then decided in the dashboard fallback is a normal thing to happen and
+  /// the audit trail should say which actually resolved it.
+  provider String  @default("dashboard")
+  /// What the review is about — an automated topic's label — so the phone's
+  /// Review tab can group by it. Null for a review that names none.
+  category String?
+
+  decidedBy    String?
+  /// The reviewer's display name at the time. Denormalised on purpose: a
+  /// Discord username can change, and the audit trail should record who it was
+  /// when they decided, not who that id belongs to now.
+  reviewerName String?
+  decidedAt    DateTime?
+  comment      String?
+
+  /// Where the provider put the message, so it can be edited in place once
+  /// decided. A stale message with live buttons is how an approval gets
+  /// clicked a second time.
+  channelId String?
+  messageId String?
+  /// When it stops waiting on its own. Null waits indefinitely.
+  expiresAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  nodeRun NodeRun     @relation(fields: [nodeRunId], references: [id], onDelete: Cascade)
+  run     WorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
+
+  /// The reviewer's queue: every request still waiting, oldest first.
+  @@index([decision, createdAt])
+  @@index([workflowRunId])
+  /// Swept by the dispatcher to time out an approval nobody acted on.
+  @@index([decision, expiresAt])
+  @@map("approval_request")
+}
+
+// ─── Resources ───────────────────────────────────────────────────────────────
+
+/// A durable record of resources the scheduler has claimed for a job.
+///
+/// The hot ledger lives in Redis, where reservation is a single atomic script;
+/// this table is the rebuildable mirror and the audit trail. `expiresAt` is a
+/// lease: a worker that dies does not hold VRAM forever
+/// (docs/resource-scheduler.md).
+model ResourceLease {
+  id               String   @id @default(cuid())
+  jobId            String   @unique
+  toolId           String
+  cpuCores         Float    @default(0)
+  memoryMb         Float    @default(0)
+  vramMb           Float    @default(0)
+  gpu              Boolean  @default(false)
+  /// Which pool this lease drew a slot from, and which credential it was
+  /// given. Null for a job that needs no pool.
+  ///
+  /// A mirror of the Redis lease, like every other column here — the ledger is
+  /// the authority. It is written down so the worker can read its assignment
+  /// without a second Redis round trip, and so the Workers panel can say which
+  /// account a running job is on.
+  pool             String?
+  poolCredentialId String?
+  createdAt        DateTime @default(now())
+  expiresAt        DateTime
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("resource_lease")
+}
+
+// ─── Monitoring ──────────────────────────────────────────────────────────────
+
+/// Rolling machine samples backing the dashboard charts. Pruned on a schedule;
+/// this is a metrics buffer, not long-term history.
+model SystemSample {
+  id            String   @id @default(cuid())
+  cpuPercent    Float
+  memoryPercent Float
+  gpuPercent    Float?
+  gpuMemoryMb   Float?
+  diskPercent   Float?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@map("system_sample")
+}
+
+// ─── Credentials ─────────────────────────────────────────────────────────────
+
+/// How a credential last answered its provider's test call.
+enum CredentialStatus {
+  UNTESTED
+  OK
+  FAILED
+}
+
+/// An encrypted secret, referenced by id from a workflow graph.
+///
+/// The plaintext never enters the graph JSON, a Job row, a workflow export, or
+/// any API response — a node stores this row's id and the worker exchanges it
+/// for the secret at the moment the tool asks (docs/credentials.md).
+model Credential {
+  id          String  @id
+  name        String
+  /// The contract the secret satisfies — "groq", "smtp", "brave-search". The
+  /// catalogue is code (packages/shared/src/credential.ts), not a table: a
+  /// table would be a second place a provider's fields are described, drifting
+  /// from the tools that read them the first time a field is renamed.
+  type        String
+  description String?
+
+  /// What this account is *for* — "sabzi", "cartoon", "shorts". Operator-set
+  /// and free text, so a lab running several channels on one platform can
+  /// group and compare them.
+  ///
+  /// Descriptive only: it never routes a publish. A node names its channel
+  /// outright, because "post this to the cartoon channel" reading differently
+  /// after someone retypes a label is the kind of indirection that publishes
+  /// to the wrong account (docs/publishing-switches.md).
+  category String?
+
+  /// AES-256-GCM envelope over the type's secret fields, as one JSON blob.
+  /// Three columns rather than one packed buffer, so a bad migration is
+  /// visible instead of silently undecryptable.
+  ciphertext   Bytes
+  iv           Bytes
+  authTag      Bytes
+  /// Which master key sealed this row. Rotation proceeds row by row, and a
+  /// half-finished rotation still decrypts every row it has not reached.
+  keyId        String
+  /// First eight hex of SHA-256 of the plaintext. Lets the UI show which key
+  /// is stored without the API ever returning it. Not a prefix of the secret.
+  hint         String
+  /// Names of the sealed fields, never their values. Powers "this credential
+  /// is missing `password`" without decrypting anything.
+  secretFields String[]
+  /// The type's non-secret fields — an SMTP host, a port, a From address.
+  /// Stored in the clear on purpose: they are shown and edited in the settings
+  /// form, and making someone retype a password to change a port is hostile.
+  metadata     Json?
+
+  status        CredentialStatus @default(UNTESTED)
+  lastTestedAt  DateTime?
+  lastTestError String?
+  lastUsedAt    DateTime?
+  rotatedAt     DateTime?
+
+  /// How many jobs may run against this credential at once. 0 keeps it out of
+  /// the pool entirely, which is the right default for every credential type
+  /// whose bottleneck is not concurrency.
+  ///
+  /// This is what makes two Kaggle accounts into two generation workers: the
+  /// scheduler treats the credentials of a pooled type as the slots, so adding
+  /// an account is a row in Settings rather than a code change
+  /// (docs/adr/0018).
+  poolSlots Int @default(0)
+
+  /// Slots per *lane*, for a credential that fronts several independent
+  /// capacities at once — `{"gemini": 2, "flow": 1, "chatgpt": 1}` on an AI
+  /// gateway, where a Flow render and a Gemini track can run together but two
+  /// Flow renders cannot. A tool declares `resources: { pool, lane }`; a lane
+  /// with no entry here falls back to `poolSlots`. Null for every type whose
+  /// pool has no lanes (docs/adr/0021).
+  poolLanes Json?
+
+  /// When this account was benched from publishing — a confirmed policy
+  /// strike/termination, or three-plus flagged posts in fourteen days
+  /// (`policy-guard.ts`). Never cleared by nulling this: it is the account's
+  /// own history. Admission reads `bannedAt !== null && banClearedAt === null`.
+  bannedAt DateTime?
+  /// Short, human text: "3 flagged posts in 14 days", "Channel terminated".
+  banReason String?
+  /// Set only by the operator's own clear action
+  /// (`POST /credentials/:id/unban`) — there is no auto-release. A platform's
+  /// content-policy judgment does not resolve itself with time the way a
+  /// soft rate-limit flag does.
+  banClearedAt DateTime?
+
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  posts   PublishedPost[]
+  metrics AccountMetricSnapshot[]
+
+  @@unique([type, name])
+  @@index([type])
+  @@index([type, category])
+  @@index([bannedAt])
+  @@map("credential")
+}
+
+/// A public URL that starts one workflow at one trigger node.
+///
+/// The token lives here rather than in the graph JSON, so an exported workflow
+/// carries no credential and an import does not inherit a live, publicly
+/// reachable endpoint. The row points at the graph; the graph never points back.
+model WebhookEndpoint {
+  id         String   @id @default(cuid())
+  workflowId String
+  /// Which trigger node in the graph this URL feeds.
+  nodeId     String
+  /// The public path segment: POST /webhooks/:token. 32 hex characters from
+  /// crypto.randomBytes(16). Rotatable without touching the workflow.
+  token      String   @unique
+  enabled    Boolean  @default(true)
+  /// Methods this endpoint answers. Anything else is 405.
+  methods    String[] @default(["POST"])
+
+  authMode         WebhookAuthMode @default(NONE)
+  /// HMAC key or bearer token, sealed with the same envelope as a Credential
+  /// (AES-256-GCM, the row id as additional authenticated data).
+  secretCiphertext Bytes?
+  secretIv         Bytes?
+  secretAuthTag    Bytes?
+  secretKeyId      String?
+  signatureHeader  String          @default("x-homelab-signature")
+  timestampHeader  String          @default("x-homelab-timestamp")
+  /// Reject a signed body whose timestamp is older than this many seconds.
+  /// Without it a captured request is replayable forever. 0 disables the check.
+  toleranceSec     Int             @default(300)
+
+  responseMode  WebhookResponseMode @default(ASYNC)
+  /// How long a SYNC caller waits before being handed the run id instead.
+  waitTimeoutMs Int                 @default(30000)
+  priority      Int                 @default(5)
+
+  lastCalledAt DateTime?
+  callCount    Int       @default(0)
+  rotatedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, nodeId])
+  @@index([workflowId])
+  @@map("webhook_endpoint")
+}
+
+/// A durable firing rule for a workflow.
+///
+/// Deliberately a row rather than a BullMQ repeatable job: a schedule is
+/// configuration, and Redis is transport (ADR 0002). A schedule in Redis alone
+/// would vanish on `docker compose down -v` with no error anywhere, and could
+/// not be listed, indexed or shown in the UI without mirroring it here anyway
+/// — two sources of truth for one fact (docs/scheduling.md).
+model WorkflowSchedule {
+  id         String       @id @default(cuid())
+  workflowId String
+  /// Which trigger node receives the firing payload. Null runs the graph with
+  /// no payload, which is fine for a workflow that has no trigger node.
+  nodeId     String?
+  name       String
+  enabled    Boolean      @default(true)
+  kind       ScheduleKind
+
+  /// ONCE: an absolute instant. Timezone does not apply to it by construction.
+  runAt           DateTime?
+  /// INTERVAL: 1 .. 525600 (one year).
+  intervalMinutes Int?
+  /// DAILY and WEEKLY: wall-clock time in `timezone`.
+  hour            Int?
+  minute          Int?
+  /// WEEKLY: 0 = Sunday, matching Date#getDay.
+  weekday         Int?
+  /// CRON: the expression. Parsed and rejected at save time, not at fire time.
+  cronExpression  String?
+  /// Any kind: weekdays (0 = Sunday) on which it never fires. A firing that
+  /// lands on one moves to the next occurrence that does not.
+  skipWeekdays    Int[]     @default([])
+  /// ROTATION: this workflow's seat, and how many seats the timetable has.
+  rotationIndex   Int?
+  rotationSize    Int?
+  /// IANA zone, validated with the Intl.DateTimeFormat constructor rather than
+  /// by membership of Intl.supportedValuesOf('timeZone') — that list omits
+  /// aliases, and on this build reports Asia/Calcutta but not Asia/Kolkata.
+  timezone        String    @default("UTC")
+
+  priority Int     @default(5)
+  /// Merged beneath the firing metadata in WorkflowRun.triggerPayload.
+  payload  Json?
+  /// Fire a window missed during downtime once, instead of rejoining from now.
+  /// Without this an hourly schedule replays every missed hour on restart.
+  catchUp  Boolean @default(false)
+
+  /// The dispatcher's scan key, and the compare-and-swap target that makes
+  /// double-firing impossible even if leader election fails.
+  nextRunAt DateTime?
+  lastRunAt DateTime?
+  lastRunId String?
+  lastError String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([enabled, nextRunAt])
+  @@index([workflowId])
+  @@map("workflow_schedule")
+}
+
+// ─── Social publishing ───────────────────────────────────────────────────────
+
+enum SocialPlatform {
+  YOUTUBE
+  INSTAGRAM
+  FACEBOOK
+  TIKTOK
+}
+
+enum PostKind {
+  SHORT
+  VIDEO
+  REEL
+  POST
+}
+
+/// What the platform has done to a post since it was published. Mirrors
+/// `POST_STATUSES` in packages/shared/src/social.ts.
+enum PostStatus {
+  LIVE
+  /// YouTube forced it private — an API project that has not passed the audit.
+  LOCKED
+  /// Taken down by the platform, or deleted in the app.
+  REMOVED
+  /// The app is refused access to it — Meta enforcement.
+  BLOCKED
+  /// Removed from the lab's history by the operator; still on the platform.
+  /// Frozen: no stats read touches it again, so nothing brings it back.
+  HIDDEN
+}
+
+/// Something the lab published, on one platform, to one account.
+///
+/// Written by the worker from a publisher's output in the same transaction
+/// that completes its job (docs/adr/0024) — never by the tool, which cannot
+/// reach the database, and never read back from Redis, which forgets. A
+/// publish that exists only in `Job.output` cannot be charted, compared or
+/// learned from, which is the reason this table exists.
+model PublishedPost {
+  id          String         @id @default(cuid())
+  platform    SocialPlatform
+  /// The platform's own id — a YouTube video id, an Instagram media id, a
+  /// Facebook video id, a TikTok publish or video id.
+  externalId  String
+  url         String?
+  title       String         @default("")
+  caption     String         @default("")
+  kind        PostKind       @default(VIDEO)
+  publishedAt DateTime       @default(now())
+
+  /// The account it went to. SetNull: deleting a credential must not erase
+  /// what was published with it — the post is still out there.
+  credentialId String?
+  /// Denormalised "Toon Lab · @toonlab", for the same reason.
+  accountLabel String  @default("")
+
+  /// What produced it. All SetNull: clearing history keeps the post.
+  jobId               String?
+  workflowRunId       String?
+  /// The files that were published, for thumbnails on the Performance page.
+  videoArtifactId     String?
+  thumbnailArtifactId String?
+
+  /// When the stats refresher should next read this post; the cadence slows as
+  /// the post ages (hourly at first, weekly after three months).
+  nextStatsAt DateTime?
+  lastStatsAt DateTime?
+  /// The newest snapshot's numbers, so a list of posts is one query.
+  latest      Json?
+
+  /// What the platform did to it, as the last stats read found. A post that
+  /// vanished an hour after publishing is a fact the Performance page must
+  /// show, not a card that stops updating.
+  status     PostStatus @default(LIVE)
+  statusNote String     @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  credential  Credential?          @relation(fields: [credentialId], references: [id], onDelete: SetNull)
+  job         Job?                 @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  workflowRun WorkflowRun?         @relation(fields: [workflowRunId], references: [id], onDelete: SetNull)
+  snapshots   PostMetricSnapshot[]
+
+  @@unique([platform, externalId])
+  @@index([publishedAt(sort: Desc)])
+  @@index([platform, publishedAt(sort: Desc)])
+  @@index([credentialId, publishedAt(sort: Desc)])
+  @@index([nextStatsAt])
+  @@map("published_post")
+}
+
+/// One reading of a post's numbers. A series of these is the post's curve.
+///
+/// A metric the platform does not report is null, never zero: TikTok has no
+/// reach, YouTube no saves, and a zero would chart as a post nobody saved.
+model PostMetricSnapshot {
+  id               String   @id @default(cuid())
+  postId           String
+  capturedAt       DateTime @default(now())
+  views            Int?
+  likes            Int?
+  comments         Int?
+  shares           Int?
+  saves            Int?
+  reach            Int?
+  impressions      Int?
+  watchTimeSeconds Float?
+  avgViewSeconds   Float?
+  followersGained  Int?
+  /// Whatever else the platform said, kept verbatim.
+  extra            Json?
+
+  post PublishedPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, capturedAt])
+  @@index([capturedAt])
+  @@map("post_metric_snapshot")
+}
+
+/// One reading of an account's own numbers — followers today, and what it
+/// earned. Written when a stats job for that account completes, so the growth
+/// graph can show followers over time; the platforms report only the current
+/// figure.
+model AccountMetricSnapshot {
+  id           String         @id @default(cuid())
+  credentialId String
+  platform     SocialPlatform
+  capturedAt   DateTime       @default(now())
+  followers    Int?
+
+  /// Estimated net revenue over the window this reading covers, in millionths
+  /// of the reporting currency. Integer micros rather than a float because
+  /// money must not be one, and nullable because only YouTube reports it at
+  /// all — and only for a channel in the Partner Program.
+  estimatedRevenueMicros BigInt?
+  /// Gross, before YouTube's share. Same units, same nullability.
+  grossRevenueMicros     BigInt?
+  /// Whether the platform let us read revenue: false is a real reading (a 403
+  /// from YouTube is how a non-YPP channel answers), null means never asked.
+  monetized              Boolean?
+  /// How many days of revenue the figures above cover, so a reading taken on a
+  /// different cadence is not silently compared against a daily one.
+  revenueWindowDays      Int?
+
+  /// The channel's own standing as the platform's creator dashboard reports
+  /// it as of this reading — 'ok' | 'strike' | 'terminated'. Null means it
+  /// was never read (older rows, or a platform/credential type this is not
+  /// wired for yet). Rides this existing daily row the same way `monetized`
+  /// does, so the Performance page can badge it without a second read path.
+  channelStatus String?
+
+  credential Credential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@index([credentialId, capturedAt])
+  @@index([platform, capturedAt])
+  @@map("account_metric_snapshot")
+}
+
+/// What a node remembers across runs — for a running series, one row per
+/// episode, so the next episode continues the story instead of starting a new
+/// one (docs/adr/0029). Written and read only through `ctx.memory`; a tool
+/// never sees this table. Append-only, under a `scope` the tool names
+/// ("series:sabzi-squad"). Plain ids, not relations: clearing job or run
+/// history must not erase what the series remembers, and an entry from a run
+/// that failed or was cancelled is skipped when read rather than deleted.
+model NodeMemory {
+  id            String   @id @default(cuid())
+  scope         String
+  value         Json
+  jobId         String?
+  workflowRunId String?
+  createdAt     DateTime @default(now())
+
+  @@index([scope, createdAt(sort: Desc)])
+  @@index([workflowRunId])
+  @@map("node_memory")
+}
+
+/// One short-video concept research brought back for a topic
+/// (docs/ideas-studio.md). Written by the worker after an `ideas.research`
+/// Job completes — never inside the completion write — and read on the Ideas
+/// page, where the operator saves the ones worth making, dismisses the rest,
+/// and makes a video of one. The row is the tombstone too: a dismissed title
+/// is not re-created by tomorrow's list. Plain ids, not relations, for the
+/// reason node_memory gives.
+model ContentIdea {
+  id        String     @id @default(cuid())
+  /// The topic's key (stored as `nicheKey`, a name that stays).
+  nicheKey  String
+  title     String
+  hook      String
+  story     String
+  /// The whole idea as the tool returned it — emotion, food, payoff, loop, videoPrompt.
+  payload   Json
+  status    IdeaStatus @default(NEW)
+  jobId     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([nicheKey, status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("content_idea")
+}
+
+/// One editor project (docs/editor.md, ADR 0041): a timeline document the
+/// dashboard edits and `editor.render` exports. The document references
+/// artifacts by id; `version` is the optimistic lock a stale autosave trips on
+/// (409), never a silent overwrite. Plain ids, not relations — an idea or an
+/// export job being cleared must not take the project with it.
+model EditProject {
+  id               String   @id @default(cuid())
+  name             String
+  /// '9:16' | '16:9' | '1:1' | '4:5' — the list's badge; the document's own size is the truth.
+  aspect           String
+  timeline         Json
+  version          Int      @default(0)
+  posterArtifactId String?
+  ideaId           String?
+  lastExportJobId  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([updatedAt(sort: Desc)])
+  @@index([ideaId])
+  @@map("edit_project")
+}
+
+enum IdeaStatus {
+  NEW
+  SAVED
+  DISMISSED
+  /// Taken by an automation run (`ideas.next` → `ctx.ideas.claimNext`) and made into a video.
+  USED
+}
+
+/// Operator-editable lab settings, one row per section ("publishing",
+/// "storage"). The shape is `labSettingsSchema` in `@homelab/shared`; a
+/// missing row or field falls back to its default there, so a fresh lab
+/// needs no seed. Read by the worker every sweep, so a change in Settings
+/// takes effect without a restart.
+model LabSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@map("lab_setting")
+}
+
+/// One persistent chat with a signed-in Google Antigravity account.
+///
+/// Rows rather than the JSON files the standalone server used, because a
+/// conversation is state the lab has to be able to list, sort and delete
+/// transactionally — the file store needed a per-id promise chain to stop two
+/// turns clobbering each other, which is a transaction with extra steps.
+///
+/// `credentialId` is deliberately **not** a relation with a cascade. A
+/// conversation outlives the account it was pinned to: removing the credential
+/// leaves the transcript readable and unable to generate, which is what an
+/// operator expects of a chat log. The same choice as `PublishedPost`.
+model AntigravityConversation {
+  id String @id @default(cuid())
+
+  title String
+
+  /// The account every turn of this conversation runs on. Chosen before the
+  /// first message and fixed after it — Antigravity sessions are per account,
+  /// so moving a conversation would silently start a new one.
+  credentialId String
+
+  /// Fixed alongside the account, for the same reason.
+  model String
+
+  /// `low` | `medium` | `high`, or null for the model's own default. Unlike
+  /// the account and the model this may change between turns: it is a property
+  /// of the question, not of the session.
+  reasoningEffort String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages AntigravityMessage[]
+
+  @@index([updatedAt(sort: Desc)])
+  @@index([credentialId])
+  @@map("antigravity_conversation")
+}
+
+/// One turn. Append-only, except that editing a user turn truncates the tail.
+model AntigravityMessage {
+  id             String @id @default(cuid())
+  conversationId String
+
+  /// Explicit ordering rather than `createdAt`. Two turns can land in the same
+  /// millisecond, and "regenerate" replaces the last row — both of which make
+  /// a timestamp the wrong key to read a transcript by.
+  position Int
+
+  /// `user` | `assistant` | `tool`. A string, not an enum: the OpenAI role
+  /// vocabulary is the provider's and widens without warning, and a value the
+  /// lab has not seen should be stored rather than refused.
+  role String
+
+  /// A string, or the `ChatContentPart[]` union for a turn with images.
+  content Json
+
+  /// `complete` | `stopped`. A turn the operator interrupted keeps what
+  /// arrived; reporting it as complete would make a truncated answer look
+  /// like the whole one.
+  status String @default("complete")
+
+  /// The function calls the model asked for, when it did. A person pastes the
+  /// result — nothing here executes one.
+  toolCalls Json?
+
+  /// Set on a `tool` turn, naming the call it answers.
+  toolCallId String?
+  name       String?
+
+  createdAt DateTime @default(now())
+
+  conversation AntigravityConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, position])
+  @@index([conversationId, position])
+  @@map("antigravity_message")
+}
+
+/// One conversation with Nova.
+///
+/// Shaped like `AntigravityConversation` and deliberately separate from it. An
+/// Antigravity conversation is a person talking to a model with tools they
+/// hold themselves; a Nova conversation is the lab's own agent, whose tools are
+/// executed here (docs/adr/0037). Folding the two together would mean one table
+/// where half the rows may run a workflow and half may not.
+model NovaConversation {
+  id String @id @default(cuid())
+
+  title String
+
+  /// The Antigravity account the *next* turn runs on. The operator may move
+  /// it at any time from Nova's header: the whole transcript is resent every
+  /// turn, so a move costs only the upstream session's cache — and an account
+  /// that has run dry mid-conversation is exactly when someone wants to.
+  credentialId String
+
+  /// The model the next turn asks first. Movable alongside the account; each
+  /// assistant message records the model that actually answered it, because a
+  /// thought signature is only valid for the model that wrote it.
+  model String
+
+  /// `low` | `medium` | `high`, or null for the model's own default. A
+  /// property of the question rather than the session, so it may change
+  /// between turns.
+  reasoningEffort String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages NovaMessage[]
+
+  @@index([updatedAt(sort: Desc)])
+  @@index([credentialId])
+  @@map("nova_conversation")
+}
+
+/// One message. Append-only.
+model NovaMessage {
+  id             String @id @default(cuid())
+  conversationId String
+
+  /// Explicit ordering rather than `createdAt`: a tool call and its result
+  /// routinely land in the same millisecond, and a transcript read back in the
+  /// wrong order is one the model cannot be replayed from.
+  position Int
+
+  /// `user` | `assistant` | `tool`. A string rather than an enum, because the
+  /// role vocabulary is the provider's and widens without warning.
+  role String
+
+  content String?
+
+  /// `complete` | `stopped` | `max_iterations` on an assistant turn. A turn
+  /// that hit the cap was still working; calling it complete would hide a loop
+  /// that never converged.
+  status String @default("complete")
+
+  /// What the model asked for. Unlike an Antigravity conversation, these are
+  /// executed — by `NovaService`, against the lab's own services.
+  toolCalls Json?
+
+  /// Set on a `tool` turn, naming the call it answers.
+  toolCallId String?
+  name       String?
+
+  /// On an assistant message, the model and account that produced it — which
+  /// may differ from the conversation's current pair after a switch, or after
+  /// the fallback ladder walked. Null on rows written before it existed.
+  model        String?
+  credentialId String?
+
+  createdAt DateTime @default(now())
+
+  conversation NovaConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, position])
+  @@index([conversationId, position])
+  @@map("nova_message")
+}
+
+/// What Nova knows, searchable by meaning.
+///
+/// Deliberately not `ctx.memory` (ADR 0029). That is per-run, per-scope,
+/// append-only state a *tool* reads through `ToolContext`; this is
+/// conversational and semantic, and keeping them apart is what stops a tool
+/// quietly depending on something a person said out loud.
+///
+/// **Prisma has no vector type**, so `embedding` is `Unsupported` and every
+/// read of it is `$queryRaw`. The ANN index is raw SQL in the migration.
+model NovaMemory {
+  id String @id @default(cuid())
+
+  /// `doc` — indexed repo knowledge, rebuilt wholesale by a reindex.
+  /// `fact` — something learned in conversation, never deleted by one.
+  kind String
+
+  /// Where it came from: `doc:docs/adr/0037.md#2`, `tool:tts.kokoro`, or
+  /// `conversation:<id>`. A reindex deletes by prefix, so this is what makes
+  /// rebuilding one corpus without touching the other possible.
+  source String
+
+  title   String
+  content String
+
+  embedding Unsupported("vector(384)")
+
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([kind])
+  @@index([source])
+  @@map("nova_memory")
+}
+
+/// A stored snapshot of the Settings page — integrations and lab settings —
+/// taken on demand, daily, or just before a restore (docs/settings-backup.md).
+///
+/// The whole portable document, secrets included, sealed under the vault's
+/// own master key exactly as a credential row is: a backup must not be the one
+/// place the lab's keys sit in plaintext. Credential ids inside are
+/// `@credential:<type>/<name>` references, so a snapshot restores onto another
+/// lab as well as this one.
+model SettingsBackup {
+  id         String               @id
+  createdAt  DateTime             @default(now())
+  /// Who asked, or null for the daily snapshot.
+  createdBy  String?
+  reason     SettingsBackupReason
+  /// What it holds, for the list — counts and section names, never contents.
+  summary    Json
+  ciphertext Bytes
+  iv         Bytes
+  authTag    Bytes
+  keyId      String
+
+  @@index([createdAt])
+  @@index([reason, createdAt])
+  @@map("settings_backup")
+}
+
+enum SettingsBackupReason {
+  MANUAL
+  DAILY
+  BEFORE_RESTORE
+}
+
+/// An MCP server Nova can call tools on (docs/adr/0039).
+///
+/// Remote HTTP only — Streamable HTTP, falling back to legacy SSE — and every
+/// byte goes through the guarded fetch, so a server is subject to the same
+/// SSRF policy as a tool. Secrets (custom headers, OAuth client registration
+/// and tokens) are a vault row of type `mcp-server`, named by `credentialId`;
+/// nothing secret is on this row.
+model McpServer {
+  id   String @id @default(cuid())
+  name String @unique
+  url  String
+
+  enabled Boolean @default(true)
+
+  /// `none` | `headers` | `oauth`.
+  auth String @default("none")
+
+  /// The vault row holding this server's secrets. A plain column, cleared and
+  /// deleted with the server by `McpService.remove`.
+  credentialId String?
+
+  /// `{ [toolName]: 'off' | 'ask' | 'auto' }`. A tool absent from the map
+  /// takes the default its annotations suggest — the operator's entry always
+  /// wins, because annotations are hints from a server the lab does not trust.
+  toolPolicy Json @default("{}")
+
+  /// The last `tools/list`, cached so a Nova turn never waits on the network
+  /// to learn what it may call. Refreshed on connect, on `list_changed`, and
+  /// from the panel.
+  tools   Json?
+  toolsAt DateTime?
+
+  /// `streamable-http` | `sse`, whichever the last connect settled on.
+  transport String?
+
+  lastError String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("mcp_server")
+}
+
+/// One account's answer in the nightly account check (docs/flow-accounts.md):
+/// the gateway tried it read-only — a signed-out session is reported, never
+/// renewed. `runId` groups one night's pass; the latest row per account is
+/// what the phone's Accounts screen shows.
+model AccountCheck {
+  id           String   @id @default(cuid())
+  runId        String
+  /// The api-wrapper credential (the gateway) the account belongs to.
+  credentialId String
+  provider     String
+  account      String
+  email        String?
+  /// ok | signed_out | flagged | no_project | page | busy | error | unverified
+  state        String
+  detail       String?
+  checkedAt    DateTime @default(now())
+
+  @@index([checkedAt(sort: Desc)])
+  @@index([provider, account, checkedAt(sort: Desc)])
+  @@map("account_check")
+}
+
+/// One gateway account's automatic checks (docs/account-recovery.md): the
+/// operator's per-account Auto override, and where the worker's re-checks stand.
+/// It never signs an account in.
+/// History in Postgres, never only in Redis or the gateway's memory.
+model AccountRecovery {
+  id            String    @id @default(cuid())
+  /// The api-wrapper credential (the gateway) the account belongs to.
+  credentialId  String
+  provider      String
+  account       String
+  /// null follows the provider's switch in the `recovery` lab setting.
+  auto          Boolean?
+  /// idle | pending | running | waiting | recovered | needs_person
+  state         String    @default("idle")
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime?
+  lastAttemptAt DateTime?
+  lastStep      String?
+  lastDetail    String?
+  recoveredAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([credentialId, provider, account])
+  @@index([state, nextAttemptAt])
+  @@map("account_recovery")
+}
+
+/// A phone that wants push notifications: its Expo push token, registered on
+/// sign-in (docs/mobile.md). A token Expo reports as gone is deleted.
+model Device {
+  id         String   @id @default(cuid())
+  userId     String
+  token      String   @unique
+  platform   String
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  /// Review pushes on this phone (`wantsReview` in shared). Account alerts ignore these.
+  reviewsEnabled      Boolean  @default(true)
+  /// Topic keys (`topicKey`) whose reviews ring. Opt-in: a topic not listed is silent.
+  reviewTopics        String[] @default([])
+  /// Reviews with no topic ("Other").
+  reviewUncategorised Boolean  @default(false)
+  /// Account alerts (signed out, flagged, needs you) on this phone. Opt-in per
+  /// phone, not per user: two phones on one account choose separately.
+  accountAlerts       Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("device")
+}
+
+/// A mini app the operator chose to keep (Home → Apps on the phone, /apps on
+/// the web). The bytes stay the artifact's — immutable, so both clients cache
+/// them by `artifactId` for ever — and saving also marks the artifact `kept`,
+/// so the Bin never takes a saved app (docs/tools/product.md).
+model SavedApp {
+  id           String    @id @default(cuid())
+  artifactId   String    @unique
+  name         String
+  createdAt    DateTime  @default(now())
+  lastOpenedAt DateTime?
+  openCount    Int       @default(0)
+  /// "Fix a bug": the `product.miniapp.fix` Job making the next version. The
+  /// swap happens when a read finds it COMPLETED, so a phone that closed
+  /// before the fix finished still gets it.
+  fixJobId     String?
+  /// Why the last fix did not complete, shown on the app; the next fix clears it.
+  fixError     String?
+  /// The version before the last fix, for Undo. Kept, never binned.
+  previousArtifactId String?
+
+  artifact Artifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@index([lastOpenedAt])
+  @@map("saved_app")
+}
+
+/// Something the lab tells the operator about — today, a video it published
+/// (operator, 2026-10-18: "show in the notification tab that this video is
+/// published, with the link, name and channel image"). Written by the worker
+/// when a publish is recorded; read by the dashboard and the phone.
+model Notification {
+  id           String    @id @default(cuid())
+  /// What happened: `published` (a post went out).
+  kind         String
+  /// One line: what it is ("Posted to WildVista").
+  title        String
+  /// The detail: the post's own title.
+  body         String?
+  /// Where it is — the post's public link.
+  url          String?
+  /// The channel's or Page's picture.
+  imageUrl     String?
+  platform     String?
+  credentialId String?
+  /// `PublishedPost.id`, so the notification for one post is written once.
+  postId       String?   @unique
+  readAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([readAt])
+  @@map("notification")
+}
+
+// ─── Workboard ───────────────────────────────────────────────────────────────
+// A project board shared by everyone who can sign in (docs/workboard.md). User
+// ids on these rows say who did something, never who may see it. They are
+// plain columns, like `AntigravityConversation.credentialId`, so `User` does
+// not carry a back-relation per table.
+
+model WbWorkspace {
+  id          String      @id @default(cuid())
+  name        String
+  icon        String      @default("folder")
+  color       String      @default("signal")
+  position    Float       @default(0)
+  createdById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  archivedAt  DateTime?
+  projects    WbProject[]
+
+  @@index([position])
+  @@map("wb_workspace")
+}
+
+model WbProject {
+  id          String            @id @default(cuid())
+  workspaceId String
+  /// Short uppercase code cards are numbered under: NOVA-12.
+  key         String            @unique
+  name        String
+  description String?
+  color       String            @default("signal")
+  icon        String            @default("folder-kanban")
+  /// The next card number, taken in the same update that creates the card.
+  nextNumber  Int               @default(1)
+  position    Float             @default(0)
+  leadId      String?
+  createdById String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  archivedAt  DateTime?
+  workspace   WbWorkspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  statuses    WbStatus[]
+  labels      WbLabel[]
+  milestones  WbMilestone[]
+  cards       WbCard[]
+  members     WbProjectMember[]
+  templates   WbTemplate[]
+
+  @@index([workspaceId, position])
+  @@map("wb_project")
+}
+
+model WbProjectMember {
+  id        String    @id @default(cuid())
+  projectId String
+  userId    String
+  role      String    @default("member")
+  createdAt DateTime  @default(now())
+  project   WbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("wb_project_member")
+}
+
+model WbStatus {
+  id        String    @id @default(cuid())
+  projectId String
+  name      String
+  color     String
+  /// todo | active | blocked | done | cancelled — what reports and "done" read.
+  category  String
+  position  Float
+  project   WbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cards     WbCard[]
+
+  @@index([projectId, position])
+  @@map("wb_status")
+}
+
+model WbLabel {
+  id        String    @id @default(cuid())
+  projectId String
+  name      String
+  color     String
+  project   WbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cards     WbCard[]  @relation("WbCardLabels")
+
+  @@unique([projectId, name])
+  @@map("wb_label")
+}
+
+model WbMilestone {
+  id           String    @id @default(cuid())
+  projectId    String
+  name         String
+  description  String?
+  startDate    DateTime?
+  dueDate      DateTime?
+  doneAt       DateTime?
+  celebratedAt DateTime?
+  position     Float     @default(0)
+  createdAt    DateTime  @default(now())
+  project      WbProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  cards        WbCard[]
+
+  @@index([projectId, dueDate])
+  @@map("wb_milestone")
+}
+
+model WbCard {
+  id              String            @id @default(cuid())
+  /// Null while the card sits in the Idea Inbox, unsorted.
+  projectId       String?
+  number          Int?
+  /// BUG | FEATURE | IDEA | TASK | RESEARCH
+  type            String
+  title           String
+  description     String            @default("")
+  statusId        String?
+  /// Order within a column; a move takes a value between its neighbours.
+  position        Float             @default(0)
+  /// none | low | medium | high | urgent
+  priority        String            @default("none")
+  /// Bugs only: minor | major | critical | blocker
+  severity        String?
+  startDate       DateTime?
+  dueDate         DateTime?
+  estimateMinutes Int?
+  assigneeId      String?
+  reporterId      String
+  milestoneId     String?
+  /// The type's own fields (steps to reproduce, acceptance criteria, …),
+  /// validated by `CARD_TYPES` in `packages/shared/src/workboard.ts`.
+  fields          Json              @default("{}")
+  completedAt     DateTime?
+  archivedAt      DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  project         WbProject?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status          WbStatus?         @relation(fields: [statusId], references: [id], onDelete: SetNull)
+  milestone       WbMilestone?      @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  labels          WbLabel[]         @relation("WbCardLabels")
+  checklist       WbChecklistItem[]
+  comments        WbComment[]
+  attachments     WbAttachment[]
+  relationsFrom   WbRelation[]      @relation("WbRelationFrom")
+  relationsTo     WbRelation[]      @relation("WbRelationTo")
+  timeEntries     WbTimeEntry[]
+
+  @@unique([projectId, number])
+  @@index([projectId, statusId, position])
+  @@index([assigneeId])
+  @@index([dueDate])
+  @@index([archivedAt])
+  @@index([createdAt(sort: Desc)])
+  @@map("wb_card")
+}
+
+model WbChecklistItem {
+  id       String  @id @default(cuid())
+  cardId   String
+  text     String
+  done     Boolean @default(false)
+  position Float   @default(0)
+  card     WbCard  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, position])
+  @@map("wb_checklist_item")
+}
+
+model WbComment {
+  id        String   @id @default(cuid())
+  cardId    String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  card      WbCard   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId, createdAt])
+  @@map("wb_comment")
+}
+
+model WbAttachment {
+  id          String   @id @default(cuid())
+  cardId      String
+  /// An uploaded `Artifact` (`POST /artifacts/upload`), kept.
+  artifactId  String
+  name        String
+  mimeType    String
+  sizeBytes   Int      @default(0)
+  createdById String
+  createdAt   DateTime @default(now())
+  card        WbCard   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@map("wb_attachment")
+}
+
+model WbRelation {
+  id        String   @id @default(cuid())
+  fromId    String
+  toId      String
+  /// blocks | relates | duplicates | converted_from
+  kind      String
+  createdAt DateTime @default(now())
+  from      WbCard   @relation("WbRelationFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to        WbCard   @relation("WbRelationTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, kind])
+  @@index([toId])
+  @@map("wb_relation")
+}
+
+model WbActivity {
+  id        String   @id @default(cuid())
+  projectId String?
+  cardId    String?
+  actorId   String
+  /// created | moved | updated | commented | assigned | archived | …
+  kind      String
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([cardId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("wb_activity")
+}
+
+model WbTimeEntry {
+  id      String   @id @default(cuid())
+  cardId  String
+  userId  String
+  minutes Int
+  note    String?
+  at      DateTime @default(now())
+  card    WbCard   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@index([at])
+  @@map("wb_time_entry")
+}
+
+model WbTemplate {
+  id          String     @id @default(cuid())
+  projectId   String?
+  type        String
+  name        String
+  title       String     @default("")
+  description String     @default("")
+  fields      Json       @default("{}")
+  checklist   String[]
+  createdAt   DateTime   @default(now())
+  project     WbProject? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("wb_template")
+}
+
+/// Per person, on shared things: what they starred.
+model WbFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  /// project | card | view
+  kind      String
+  refId     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, kind, refId])
+  @@map("wb_favorite")
+}
+
+model WbRecentView {
+  id       String   @id @default(cuid())
+  userId   String
+  cardId   String
+  viewedAt DateTime @default(now())
+
+  @@unique([userId, cardId])
+  @@index([userId, viewedAt(sort: Desc)])
+  @@map("wb_recent_view")
+}
+
+/// Daily Focus: up to three cards a person picked for one day.
+model WbFocus {
+  id       String @id @default(cuid())
+  userId   String
+  cardId   String
+  /// YYYY-MM-DD in the lab's zone.
+  date     String
+  position Int    @default(0)
+
+  @@unique([userId, cardId, date])
+  @@index([userId, date])
+  @@map("wb_focus")
+}
+
+model WbSavedView {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String?
+  name      String
+  /// board | list | calendar | timeline
+  view      String
+  filters   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("wb_saved_view")
+}
+
+model WbNotification {
+  id        String    @id @default(cuid())
+  userId    String
+  actorId   String
+  cardId    String?
+  /// assigned | commented | mentioned | due
+  kind      String
+  text      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("wb_notification")
+}
+
+// ─── Momentum ────────────────────────────────────────────────────────────────
+// A personal growth adventure, private to each account (docs/momentum.md).
+// Every row carries `userId` and every read is scoped by it. `MoXpEvent` is
+// append-only: levels and the world are what was earned, never reduced by a
+// missed day.
+
+model MoProfile {
+  userId          String    @id
+  identity        String    @default("")
+  focusAreas      String[]
+  ambition        String    @default("")
+  freeTime        String[]
+  joys            String[]
+  reminderStyle   String    @default("gentle")
+  yearlyMission   String    @default("")
+  missionDeadline DateTime?
+  avatar          Json      @default("{}")
+  companion       Json      @default("{}")
+  preferences     Json      @default("{}")
+  onboardedAt     DateTime?
+  adaptAskedAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("mo_profile")
+}
+
+model MoCommitment {
+  id               String   @id @default(cuid())
+  userId           String
+  /// MIND | KNOWLEDGE | STRENGTH | CAREER | HAPPINESS
+  region           String
+  name             String
+  icon             String
+  easy             String
+  normal           String
+  challenge        String
+  easyMinutes      Int
+  normalMinutes    Int
+  challengeMinutes Int
+  /// 0 = Sunday … 6 = Saturday; empty means weekly (any one day).
+  days             Int[]
+  /// main | side
+  slot             String   @default("side")
+  active           Boolean  @default(true)
+  position         Float    @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([userId, active])
+  @@map("mo_commitment")
+}
+
+model MoDay {
+  id          String    @id @default(cuid())
+  userId      String
+  /// YYYY-MM-DD in the user's day.
+  date        String
+  isRest      Boolean   @default(false)
+  mattersMost String?
+  proudOf     String?
+  journal     String?
+  mood        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  quests      MoQuest[]
+
+  @@unique([userId, date])
+  @@map("mo_day")
+}
+
+model MoQuest {
+  id           String    @id @default(cuid())
+  dayId        String
+  userId       String
+  commitmentId String?
+  /// MAIN | SIDE | BONUS
+  slot         String
+  region       String
+  title        String
+  icon         String
+  /// { easy: {text, minutes}, normal: …, challenge: … }
+  options      Json
+  /// EASY | NORMAL | CHALLENGE — what the user chose.
+  level        String?
+  /// OPEN | STARTED | DONE — STARTED is the minimum action, celebrated apart.
+  state        String    @default("OPEN")
+  xp           Int       @default(0)
+  completedAt  DateTime?
+  position     Int       @default(0)
+  day          MoDay     @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  @@index([userId, completedAt])
+  @@index([dayId])
+  @@map("mo_quest")
+}
+
+model MoXpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  region    String
+  amount    Int
+  /// quest | meditation | challenge | memory | mission | boss | review | …
+  source    String
+  refId     String?
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, source, refId])
+  @@map("mo_xp_event")
+}
+
+model MoAchievement {
+  id         String   @id @default(cuid())
+  userId     String
+  key        String
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, key])
+  @@map("mo_achievement")
+}
+
+model MoUnlock {
+  id         String   @id @default(cuid())
+  userId     String
+  item       String
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, item])
+  @@map("mo_unlock")
+}
+
+model MoMeditation {
+  id          String   @id @default(cuid())
+  userId      String
+  kind        String
+  minutes     Int
+  completedAt DateTime @default(now())
+
+  @@index([userId, completedAt])
+  @@map("mo_meditation")
+}
+
+/// Pause & Choose: private, optional, never shown back as a count to beat.
+model MoPauseLog {
+  id        String   @id @default(cuid())
+  userId    String
+  feelings  String[]
+  action    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("mo_pause_log")
+}
+
+model MoFocusShield {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  kind      String
+  start     String
+  end       String
+  days      Int[]
+  steps     String[]
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("mo_focus_shield")
+}
+
+model MoChallengeDone {
+  id      String   @id @default(cuid())
+  userId  String
+  key     String
+  date    String
+  answer  String?
+  correct Boolean?
+  at      DateTime @default(now())
+
+  @@unique([userId, key, date])
+  @@index([userId, date])
+  @@map("mo_challenge_done")
+}
+
+model MoSkillNode {
+  id            String    @id @default(cuid())
+  userId        String
+  tree          String
+  key           String
+  parentKey     String?
+  name          String
+  description   String    @default("")
+  /// locked | learning | done
+  status        String    @default("locked")
+  level         Int       @default(0)
+  practice      Int       @default(0)
+  notes         String    @default("")
+  project       String    @default("")
+  revisionDueAt DateTime?
+  position      Float     @default(0)
+
+  @@unique([userId, tree, key])
+  @@map("mo_skill_node")
+}
+
+/// A spaced-repetition card — vocabulary, or anything learned (SM-2).
+model MoCard {
+  id             String    @id @default(cuid())
+  userId         String
+  deck           String
+  front          String
+  back           String
+  example        String?
+  ease           Float     @default(2.5)
+  interval       Int       @default(0)
+  reps           Int       @default(0)
+  dueAt          DateTime  @default(now())
+  lastReviewedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId, deck, dueAt])
+  @@map("mo_card")
+}
+
+model MoSpeaking {
+  id         String   @id @default(cuid())
+  userId     String
+  kind       String
+  prompt     String
+  minutes    Int      @default(0)
+  transcript String   @default("")
+  confidence Int?
+  feedback   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("mo_speaking")
+}
+
+model MoMemory {
+  id         String   @id @default(cuid())
+  userId     String
+  date       String
+  title      String
+  note       String   @default("")
+  category   String   @default("moment")
+  people     String   @default("")
+  place      String   @default("")
+  artifactId String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, date])
+  @@map("mo_memory")
+}
+
+/// A mission inside a campaign milestone (`CAREER_CAMPAIGN` in shared).
+model MoMission {
+  id           String    @id @default(cuid())
+  userId       String
+  milestoneKey String
+  title        String
+  description  String    @default("")
+  doneAt       DateTime?
+  position     Float     @default(0)
+  createdAt    DateTime  @default(now())
+
+  @@index([userId, milestoneKey])
+  @@map("mo_mission")
+}
+
+model MoJobApplication {
+  id           String    @id @default(cuid())
+  userId       String
+  company      String
+  role         String
+  url          String?
+  location     String    @default("Remote")
+  salary       String?
+  source       String?
+  /// RESEARCHING … ARCHIVED (`JOB_APPLICATION_STATUSES` in shared)
+  status       String    @default("RESEARCHING")
+  quality      Int?
+  appliedAt    DateTime?
+  followUpAt   DateTime?
+  notes        String    @default("")
+  interviews   Json      @default("[]")
+  improvements String[]
+  position     Float     @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId, status])
+  @@map("mo_job_application")
+}
+
+model MoBossBattle {
+  id          String    @id @default(cuid())
+  userId      String
+  /// YYYY-MM
+  month       String
+  title       String
+  description String    @default("")
+  doneAt      DateTime?
+  reflection  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, month])
+  @@map("mo_boss_battle")
+}
+
+model MoMonth {
+  id               String    @id @default(cuid())
+  userId           String
+  /// YYYY-MM
+  month            String
+  title            String
+  intention        String    @default("")
+  theme            String    @default("dawn")
+  bannerArtifactId String?
+  /// An `image.generate` Job drawing the banner; read back when it completes.
+  bannerJobId      String?
+  reflection       String?
+  celebratedAt     DateTime?
+
+  @@unique([userId, month])
+  @@map("mo_month")
+}
+
+model MoGuideMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  /// chat | interview | english | plan
+  thread    String   @default("chat")
+  /// user | guide
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, thread, createdAt])
+  @@map("mo_guide_message")
+}
+
+/// Quick Reset AI: one recommended activity, prepared in one tap
+/// (docs/momentum.md, Quick Reset). Kept so the next recommendation learns
+/// from what helped, and so learned topics become My Discoveries. Private;
+/// never shown as a count of how often someone needed a reset.
+model MoReset {
+  id          String    @id @default(cuid())
+  userId      String
+  /// The optional feeling chosen (bored, restless, …) or null when skipped.
+  feeling     String?
+  /// learn | mind | move | discover | start
+  category    String
+  title       String
+  /// A topic slug for learned material, so tracks never repeat a lesson.
+  topic       String?
+  minutes     Int
+  /// The whole prepared activity: why, steps, lesson, questions, source.
+  payload     Json
+  /// ai | library — whether the AI prepared it or the offline fallback did.
+  source      String    @default("ai")
+  startedAt   DateTime?
+  completedAt DateTime?
+  /// yes | little | no
+  helpful     String?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, category, completedAt])
+  @@map("mo_reset")
+}
+
+/// One person's own preferences — today, their theme (operator, 2026-11-01:
+/// "make the theme user based"). Absent means the lab's `appearance` setting,
+/// which stays the default for anyone who has not chosen.
+model UserPreference {
+  userId    String   @id
+  theme     String?
+  updatedAt DateTime @updatedAt
+
+  @@map("user_preference")
+}

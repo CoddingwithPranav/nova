@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "283",
+      "content-type": "application/json"
+    },
+    "body": {
+      "docs": "/docs",
+      "openapi": "/openapi.json",
+      "services": {
+        "gemini": "/gemini",
+        "chatgpt": "/chatgpt",
+        "flow": "/flow",
+        "qwen": "/qwen",
+        "google-ai-mode": "/google-ai-mode"
+      },
+      "openai_base_urls": {
+        "chatgpt": "/chatgpt/v1",
+        "qwen": "/qwen/v1",
+        "gemini": "/gemini/v1",
+        "google-ai-mode": "/google-ai-mode/v1"
+      }
+    }
+  },
+  "durationMs": 0,
+  "recordedAt": "2026-09-10T22:00:47.498Z"
+}

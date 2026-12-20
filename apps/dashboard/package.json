@@ -1,0 +1,49 @@
+{
+  "name": "@homelab/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/fetch-sherpa-web.mjs && next build",
+    "dev": "node scripts/fetch-sherpa-web.mjs && next dev --port 3000",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "clean": "rm -rf .next .turbo",
+    "brand-marks:phone": "tsx --tsconfig scripts/tsconfig.json scripts/brand-marks-for-phone.tsx"
+  },
+  "dependencies": {
+    "@homelab/nova-visual": "workspace:*",
+    "@homelab/shared": "workspace:*",
+    "@homelab/timeline": "workspace:*",
+    "@homelab/tool-editor-render": "workspace:*",
+    "@homelab/voice": "workspace:*",
+    "@homelab/workflow-engine": "workspace:*",
+    "@mediapipe/tasks-vision": "1.0.1",
+    "@novnc/novnc": "1.7.0",
+    "@remotion/player": "4.0.523",
+    "@tanstack/react-query": "5.102.3",
+    "@tanstack/react-virtual": "3.14.13",
+    "@xyflow/react": "12.11.3",
+    "better-auth": "1.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.34.0",
+    "next": "16.3.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "remotion": "4.0.523",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@homelab/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "26.3.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@types/three": "0.186.0",
+    "eslint": "10.9.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3"
+  }
+}

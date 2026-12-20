@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gemini/v1/chat/completions",
+    "body": {
+      "conversation_id": "conv_3370c62dac384dcba7c09215c61c86a7",
+      "messages": [
+        {
+          "role": "user",
+          "content": "still there?"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-length": "455",
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "message": "No conversation 'conv_3370c62dac384dcba7c09215c61c86a7'. Create one with POST /gemini/v1/conversations, or omit conversation_id for a stateless call.",
+        "type": "invalid_request_error",
+        "code": "conversation_not_found",
+        "param": "conversation_id"
+      },
+      "detail": "No conversation 'conv_3370c62dac384dcba7c09215c61c86a7'. Create one with POST /gemini/v1/conversations, or omit conversation_id for a stateless call.",
+      "code": "conversation_not_found"
+    }
+  },
+  "durationMs": 1,
+  "recordedAt": "2026-09-10T22:01:04.791Z"
+}

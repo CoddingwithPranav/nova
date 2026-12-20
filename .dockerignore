@@ -1,0 +1,26 @@
+node_modules
+**/node_modules
+.git
+.turbo
+**/.turbo
+**/dist
+**/.next
+**/coverage
+packages/db/generated
+storage
+.env
+.env.*
+# Nested too: a pattern here matches from the context root only, so a bare
+# `.env` let the desktop's gateway/.env (with its pinned *_ACCOUNTS paths)
+# into the gateway image, where Flow then ignored every real profile.
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+# the vendored gateway's runtime state and local environments
+gateway/var
+gateway/.venv
+gateway/**/__pycache__
+gateway/**/*.egg-info
+gateway/.pytest_cache
+gateway/.ruff_cache

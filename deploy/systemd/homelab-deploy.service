@@ -1,0 +1,38 @@
+# One deploy, run under systemd rather than under your SSH session.
+#
+#   systemctl start homelab-deploy       # do it
+#   journalctl -u homelab-deploy -f      # watch it
+#
+# Not merely a convenience. A deploy pulls, rebuilds three images and applies
+# migrations; run over SSH it dies with the connection, and a build killed
+# between `migrate` and `up` leaves a database ahead of the code. Under
+# systemd the connection is irrelevant and the log survives.
+[Unit]
+Description=AI Home Lab — pull, rebuild and restart
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# As the operator, not as root. A deploy pulls from a private remote over SSH
+# and drives docker, and the credentials for both belong to the account that
+# owns the checkout: root has no GitHub key, no known_hosts and — with no HOME
+# under systemd — nowhere to look for either. Run as root it failed three
+# different ways in a row (dubious ownership, then $HOME not set, then host key
+# verification), each one a fatal error at the same `git pull`.
+#
+# `sudo -n` still works from here, which is what `doctor` needs for `nginx -t`,
+# and the account is in the docker group already — bootstrap put it there.
+User=__APP_USER__
+Group=__APP_USER__
+WorkingDirectory=__APP_DIR__
+ExecStart=__APP_DIR__/scripts/deploy.sh deploy --yes
+# systemd gives a service no HOME. git needs one to find ~/.ssh for the remote.
+Environment=HOME=/home/__APP_USER__
+# Building the Next.js dashboard and forty TypeScript packages on two OCPUs is
+# slow. This is a ceiling, not an expectation.
+TimeoutStartSec=3600
+
+[Install]
+WantedBy=multi-user.target

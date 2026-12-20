@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/flow/files/47e805255fea4c4784320935ea12ba40.mp4",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "752351",
+      "content-type": "video/mp4"
+    },
+    "body": {
+      "bytes": 752351,
+      "contentType": "video/mp4"
+    }
+  },
+  "durationMs": 2,
+  "recordedAt": "2026-09-10T22:03:04.511Z"
+}

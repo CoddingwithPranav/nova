@@ -1,0 +1,13 @@
+{
+  "extends": "@homelab/config/tsconfig.node.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // NestJS dependency injection reads parameter types from the metadata
+    // these two flags emit. TypeScript 7 emits design:paramtypes correctly.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false
+  },
+  "include": ["src/**/*.ts"]
+}

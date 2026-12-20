@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:minWidth="110dp"
+  android:minHeight="110dp"
+  android:targetCellWidth="2"
+  android:targetCellHeight="2"
+  android:resizeMode="horizontal|vertical"
+  android:updatePeriodMillis="0"
+  android:previewImage="@drawable/nova_widget_orb_preview"
+  android:description="@string/nova_orb_widget_description"
+  android:initialLayout="@layout/nova_orb_widget"
+  android:widgetCategory="home_screen" />

@@ -1,0 +1,24 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'xyz.zivochat.nova'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.audioroute"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+    consumerProguardFiles 'proguard-rules.pro'
+  }
+}
+
+dependencies {
+  // sherpa-onnx's Kotlin API; its native library is in src/main/jniLibs.
+  // Both come from scripts/fetch-sherpa.sh, which the build scripts run first.
+  implementation fileTree(dir: 'libs', include: ['sherpa-onnx-*.jar'])
+  // tar.bz2, the format sherpa-onnx publishes its models in.
+  implementation 'org.apache.commons:commons-compress:1.28.0'
+}

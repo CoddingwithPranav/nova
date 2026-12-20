@@ -1,0 +1,953 @@
+{
+  "recordedAt": "2026-09-10T22:06:41.989Z",
+  "baseUrl": "http://127.0.0.1:8000",
+  "gatewayCommit": "0470cdb",
+  "totalMs": 354516,
+  "routes": [
+    {
+      "name": "health",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "durationMs": 20,
+      "code": null
+    },
+    {
+      "name": "health.keyed",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "root",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "durationMs": 0,
+      "code": null
+    },
+    {
+      "name": "bad-key",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/gemini/v1/models",
+      "status": 401,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "no-key",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/gemini/v1/models",
+      "status": 401,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "unknown-service",
+      "wrapper": "gateway",
+      "method": "GET",
+      "path": "/nothing/v1/models",
+      "status": 404,
+      "durationMs": 0,
+      "code": null
+    },
+    {
+      "name": "bad-key.openai-shape",
+      "wrapper": "gateway",
+      "method": "POST",
+      "path": "/chatgpt/v1/chat/completions",
+      "status": 401,
+      "durationMs": 2,
+      "code": "invalid_api_key"
+    },
+    {
+      "name": "accounts",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/accounts",
+      "status": 200,
+      "durationMs": 21,
+      "code": null
+    },
+    {
+      "name": "models",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/models",
+      "status": 200,
+      "durationMs": 21,
+      "code": null
+    },
+    {
+      "name": "models",
+      "wrapper": "google-ai-mode",
+      "method": "GET",
+      "path": "/google-ai-mode/v1/models",
+      "status": 200,
+      "durationMs": 21,
+      "code": null
+    },
+    {
+      "name": "accounts",
+      "wrapper": "chatgpt",
+      "method": "GET",
+      "path": "/chatgpt/v1/accounts",
+      "status": 200,
+      "durationMs": 23,
+      "code": null
+    },
+    {
+      "name": "accounts",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/accounts",
+      "status": 200,
+      "durationMs": 23,
+      "code": null
+    },
+    {
+      "name": "models",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/models",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "accounts",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/accounts",
+      "status": 404,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "health",
+      "wrapper": "google-ai-mode",
+      "method": "GET",
+      "path": "/google-ai-mode/health",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.unknown-job",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/no-such-job",
+      "status": 404,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.unknown-job",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/no-such-job",
+      "status": 404,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.bad-params",
+      "wrapper": "flow",
+      "method": "POST",
+      "path": "/flow/v1/video",
+      "status": 422,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "models",
+      "wrapper": "chatgpt",
+      "method": "GET",
+      "path": "/chatgpt/v1/models",
+      "status": 200,
+      "durationMs": 2113,
+      "code": null
+    },
+    {
+      "name": "generate",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/generate",
+      "status": 200,
+      "durationMs": 5514,
+      "code": null
+    },
+    {
+      "name": "generate.bad-model",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/generate",
+      "status": 422,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "chat",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 200,
+      "durationMs": 3822,
+      "code": null
+    },
+    {
+      "name": "chat.bad-model",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 404,
+      "durationMs": 2,
+      "code": "model_not_found"
+    },
+    {
+      "name": "chat.image-part",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 400,
+      "durationMs": 1,
+      "code": "unsupported_content"
+    },
+    {
+      "name": "conversation.create",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/conversations",
+      "status": 201,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "chat",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/chat/completions",
+      "status": 200,
+      "durationMs": 8732,
+      "code": null
+    },
+    {
+      "name": "chat",
+      "wrapper": "qwen",
+      "method": "POST",
+      "path": "/qwen/v1/chat/completions",
+      "status": 200,
+      "durationMs": 11898,
+      "code": null
+    },
+    {
+      "name": "options",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/options",
+      "status": 200,
+      "durationMs": 12941,
+      "code": null
+    },
+    {
+      "name": "conversation.turn-1",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 200,
+      "durationMs": 4160,
+      "code": null
+    },
+    {
+      "name": "search",
+      "wrapper": "google-ai-mode",
+      "method": "POST",
+      "path": "/google-ai-mode/v1/search",
+      "status": 200,
+      "durationMs": 15902,
+      "code": null
+    },
+    {
+      "name": "conversation.turn-2",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 200,
+      "durationMs": 3746,
+      "code": null
+    },
+    {
+      "name": "conversation.get",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/conversations/conv_3370c62dac384dcba7c09215c61c86a7",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "conversation.list",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/conversations?limit=3",
+      "status": 200,
+      "durationMs": 0,
+      "code": null
+    },
+    {
+      "name": "conversation.delete",
+      "wrapper": "gemini",
+      "method": "DELETE",
+      "path": "/gemini/v1/conversations/conv_3370c62dac384dcba7c09215c61c86a7",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "conversation.gone",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/chat/completions",
+      "status": 404,
+      "durationMs": 1,
+      "code": "conversation_not_found"
+    },
+    {
+      "name": "chat.web-search",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/chat/completions",
+      "status": 200,
+      "durationMs": 10135,
+      "code": null
+    },
+    {
+      "name": "search",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/search",
+      "status": 200,
+      "durationMs": 8540,
+      "code": null
+    },
+    {
+      "name": "conversation.create",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/conversations",
+      "status": 201,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "latest",
+      "wrapper": "google-ai-mode",
+      "method": "POST",
+      "path": "/google-ai-mode/v1/latest",
+      "status": 200,
+      "durationMs": 15999,
+      "code": null
+    },
+    {
+      "name": "conversation.turn-1",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/chat/completions",
+      "status": 200,
+      "durationMs": 7033,
+      "code": null
+    },
+    {
+      "name": "conversation.turn-2",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/chat/completions",
+      "status": 200,
+      "durationMs": 7205,
+      "code": null
+    },
+    {
+      "name": "conversation.delete",
+      "wrapper": "chatgpt",
+      "method": "DELETE",
+      "path": "/chatgpt/v1/conversations/conv_cdcf7558807040d5a5de0bfab8b5bc17",
+      "status": 200,
+      "durationMs": 8,
+      "code": null
+    },
+    {
+      "name": "chat",
+      "wrapper": "google-ai-mode",
+      "method": "POST",
+      "path": "/google-ai-mode/v1/chat/completions",
+      "status": 200,
+      "durationMs": 12998,
+      "code": null
+    },
+    {
+      "name": "image",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/image",
+      "status": 200,
+      "durationMs": 37264,
+      "code": null
+    },
+    {
+      "name": "image.file",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/files/20260911034632_c67079623d_image.jpg",
+      "status": 200,
+      "durationMs": 7,
+      "code": null
+    },
+    {
+      "name": "image",
+      "wrapper": "flow",
+      "method": "POST",
+      "path": "/flow/v1/images/generations",
+      "status": 200,
+      "durationMs": 52978,
+      "code": null
+    },
+    {
+      "name": "image.file",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/files/70cdac43ea5a413eae4c811c1a74c0bc.jpeg",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video",
+      "wrapper": "flow",
+      "method": "POST",
+      "path": "/flow/v1/video",
+      "status": 202,
+      "durationMs": 1023,
+      "code": null
+    },
+    {
+      "name": "video.poll-first",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "image",
+      "wrapper": "chatgpt",
+      "method": "POST",
+      "path": "/chatgpt/v1/images/generations",
+      "status": 200,
+      "durationMs": 24677,
+      "code": null
+    },
+    {
+      "name": "image.file",
+      "wrapper": "chatgpt",
+      "method": "GET",
+      "path": "/chatgpt/files/e5c8dd9fb36c456ab3ab75d1ae508540.png",
+      "status": 200,
+      "durationMs": 4,
+      "code": null
+    },
+    {
+      "name": "search",
+      "wrapper": "qwen",
+      "method": "POST",
+      "path": "/qwen/v1/search",
+      "status": 200,
+      "durationMs": 63973,
+      "code": null
+    },
+    {
+      "name": "video",
+      "wrapper": "qwen",
+      "method": "POST",
+      "path": "/qwen/v1/video",
+      "status": 202,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-first",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "music",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/music",
+      "status": 422,
+      "durationMs": 54902,
+      "code": null
+    },
+    {
+      "name": "video",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/video",
+      "status": 202,
+      "durationMs": 4110,
+      "code": null
+    },
+    {
+      "name": "video.poll-first",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 3,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/v1/video/d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.file",
+      "wrapper": "flow",
+      "method": "GET",
+      "path": "/flow/files/47e805255fea4c4784320935ea12ba40.mp4",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/video/08e3984a-1f35-46fb-a6f4-db5e8ff04d16",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research",
+      "wrapper": "gemini",
+      "method": "POST",
+      "path": "/gemini/v1/research",
+      "status": 202,
+      "durationMs": 748,
+      "code": null
+    },
+    {
+      "name": "research.poll-first",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "video.poll-last",
+      "wrapper": "qwen",
+      "method": "GET",
+      "path": "/qwen/v1/video/23661b53-ea9f-45bc-b8be-119f2f2724fb",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "image",
+      "wrapper": "qwen",
+      "method": "POST",
+      "path": "/qwen/v1/images/generations",
+      "status": 200,
+      "durationMs": 39605,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 2,
+      "code": null
+    },
+    {
+      "name": "research.poll-last",
+      "wrapper": "gemini",
+      "method": "GET",
+      "path": "/gemini/v1/research/b24e0ccb-b0a9-46ec-a52a-79e62d65fe93",
+      "status": 200,
+      "durationMs": 1,
+      "code": null
+    }
+  ]
+}

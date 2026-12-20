@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm turbo typecheck *)",
+      "Bash(pnpm turbo lint *)",
+      "Bash(pnpm turbo test *)",
+      "Bash(pnpm turbo build *)",
+      "Bash(pnpm turbo run typecheck *)",
+      "Bash(pnpm turbo run lint *)",
+      "Bash(pnpm turbo run test *)",
+      "Bash(pnpm turbo run build *)",
+      "Bash(pnpm exec prisma generate *)",
+      "Bash(pnpm exec prisma validate *)",
+      "Bash(npm view *)",
+      "Bash(bash -n *)",
+      "Bash(shellcheck *)"
+    ]
+  }
+}

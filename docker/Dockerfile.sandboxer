@@ -1,0 +1,16 @@
+# The sandboxer: one file, no dependencies, the second container that sees the
+# Docker socket — and the only one that starts containers. See
+# docker/sandboxer/server.mjs for the narrow set of things it will do.
+FROM node:24-bookworm-slim
+
+WORKDIR /app
+COPY docker/sandboxer/server.mjs ./server.mjs
+
+# Root, for the housekeeper's reason: the socket's group id differs between hosts.
+ENV NODE_ENV=production PORT=9002 SANDBOX_STATE=/var/lib/sandboxer/state.json
+EXPOSE 9002
+
+HEALTHCHECK --interval=60s --timeout=5s --start-period=5s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:9002/health',{headers:{authorization:'Bearer '+process.env.INTERNAL_API_TOKEN}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.mjs"]

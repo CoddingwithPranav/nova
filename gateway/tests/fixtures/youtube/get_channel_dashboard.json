@@ -1,0 +1,583 @@
+{
+ "captured": "2026-10-07, profile 2, Studio 1.20261002.05.00",
+ "url": "https://studio.youtube.com/youtubei/v1/creator/get_channel_dashboard",
+ "request": {
+  "dashboardParams": {
+   "channelId": "UCdemochannel03xxxxxxxxx",
+   "factsAnalyticsParams": {
+    "nodes": [
+     {
+      "key": "DASHBOARD_FACT_ANALYTICS_CURRENT",
+      "value": {
+       "query": {
+        "dimensions": [],
+        "metrics": [
+         {
+          "type": "EXTERNAL_VIEWS"
+         },
+         {
+          "type": "EXTERNAL_WATCH_TIME"
+         },
+         {
+          "type": "SUBSCRIBERS_NET_CHANGE"
+         }
+        ],
+        "restricts": [
+         {
+          "dimension": {
+           "type": "USER"
+          },
+          "inValues": [
+           "UCdemochannel03xxxxxxxxx"
+          ]
+         }
+        ],
+        "orders": [],
+        "timeRange": {
+         "dateIdRange": {
+          "inclusiveStart": 20260909,
+          "exclusiveEnd": 20261007
+         }
+        },
+        "currency": "USD",
+        "returnDataInNewFormat": true,
+        "limitedToBatchedData": false
+       }
+      }
+     },
+     {
+      "key": "TOP_VIDEOS",
+      "value": {
+       "query": {
+        "dimensions": [
+         {
+          "type": "VIDEO"
+         }
+        ],
+        "metrics": [
+         {
+          "type": "EXTERNAL_VIEWS"
+         }
+        ],
+        "restricts": [
+         {
+          "dimension": {
+           "type": "USER"
+          },
+          "inValues": [
+           "UCdemochannel03xxxxxxxxx"
+          ]
+         },
+         {
+          "dimension": {
+           "type": "CREATOR_CONTENT_TYPE"
+          },
+          "inValues": [
+           "VIDEO_ON_DEMAND",
+           "SHORTS",
+           "LIVE_STREAM"
+          ]
+         }
+        ],
+        "orders": [
+         {
+          "metric": {
+           "type": "EXTERNAL_VIEWS"
+          },
+          "direction": "ANALYTICS_ORDER_DIRECTION_DESC"
+         }
+        ],
+        "timeRange": {
+         "unixTimeRange": {
+          "inclusiveStart": "1791219600",
+          "exclusiveEnd": "1791392400"
+         }
+        },
+        "limit": {
+         "pageSize": 3,
+         "pageOffset": 0
+        },
+        "returnDataInNewFormat": true,
+        "limitedToBatchedData": false
+       }
+      }
+     },
+     {
+      "key": "DASHBOARD_FACT_ANALYTICS_LIFETIME_SUBSCRIBERS",
+      "value": {
+       "query": {
+        "dimensions": [],
+        "metrics": [
+         {
+          "type": "SUBSCRIBERS_NET_CHANGE"
+         }
+        ],
+        "restricts": [
+         {
+          "dimension": {
+           "type": "USER"
+          },
+          "inValues": [
+           "UCdemochannel03xxxxxxxxx"
+          ]
+         }
+        ],
+        "orders": [],
+        "timeRange": {
+         "unboundedRange": {}
+        },
+        "currency": "USD",
+        "returnDataInNewFormat": true,
+        "limitedToBatchedData": false
+       }
+      }
+     },
+     {
+      "key": "DASHBOARD_FACT_ANALYTICS_TYPICAL",
+      "value": {
+       "getTypicalPerformance": {
+        "query": {
+         "metrics": [
+          {
+           "metric": {
+            "type": "EXTERNAL_VIEWS"
+           }
+          },
+          {
+           "metric": {
+            "type": "EXTERNAL_WATCH_TIME"
+           }
+          }
+         ],
+         "externalChannelId": "UCdemochannel03xxxxxxxxx",
+         "timeRange": {
+          "dateIdRange": {
+           "inclusiveStart": 20260909,
+           "exclusiveEnd": 20261007
+          }
+         },
+         "type": "TYPICAL_PERFORMANCE_TYPE_NORMAL",
+         "entityType": "TYPICAL_PERFORMANCE_ENTITY_TYPE_CHANNEL",
+         "currency": "USD"
+        }
+       }
+      }
+     },
+     {
+      "key": "TOP_VIDEOS_VIDEO",
+      "value": {
+       "getCreatorVideos": {
+        "mask": {
+         "videoId": true,
+         "title": true,
+         "permissions": {
+          "all": true
+         }
+        }
+       }
+      }
+     }
+    ],
+    "connectors": [
+     {
+      "extractorParams": {
+       "resultKey": "TOP_VIDEOS",
+       "resultTableExtractorParams": {
+        "dimension": {
+         "type": "VIDEO"
+        }
+       }
+      },
+      "fillerParams": {
+       "targetKey": "TOP_VIDEOS_VIDEO",
+       "idFillerParams": {}
+      }
+     }
+    ]
+   },
+   "cardProducerTimeout": "CARD_PRODUCER_TIMEOUT_SHORT"
+  },
+  "context": {
+   "client": {
+    "clientName": 62,
+    "clientVersion": "1.20261002.05.00",
+    "hl": "en",
+    "gl": "NP",
+    "experimentsToken": "",
+    "utcOffsetMinutes": 345,
+    "userInterfaceTheme": "USER_INTERFACE_THEME_LIGHT",
+    "screenWidthPoints": 1440,
+    "screenHeightPoints": 900,
+    "screenPixelDensity": 1,
+    "screenDensityFloat": 0.9090909090909091
+   },
+   "request": {
+    "returnLogEntry": true,
+    "internalExperimentFlags": [],
+    "eats": "<scrubbed>",
+    "consistencyTokenJars": [],
+    "sessionInfo": {
+     "token": "<scrubbed>"
+    }
+   },
+   "user": {
+    "delegationContext": {
+     "externalChannelId": "UCdemochannel03xxxxxxxxx",
+     "roleType": {
+      "channelRoleType": "CREATOR_CHANNEL_ROLE_TYPE_OWNER"
+     }
+    },
+    "serializedDelegationContext": "<scrubbed>"
+   },
+   "clickTracking": {
+    "visualElement": {
+     "veType": 46713
+    }
+   },
+   "clientScreenNonce": "<scrubbed>"
+  }
+ },
+ "response": {
+  "responseContext": {
+   "responseId": "<scrubbed>",
+   "webResponseContextExtensionData": {
+    "hasDecorated": true
+   }
+  },
+  "cards": [
+   {
+    "body": {
+     "basicCard": {
+      "item": {
+       "channelFactsItem": {
+        "channelFactsData": {
+         "results": [
+          {
+           "key": "DASHBOARD_FACT_ANALYTICS_TYPICAL",
+           "value": {
+            "getTypicalPerformance": {
+             "result": {
+              "metricColumns": [
+               {
+                "metric": {
+                 "metric": {
+                  "type": "EXTERNAL_VIEWS"
+                 }
+                },
+                "currentValue": {
+                 "column": {
+                  "type": "EXTERNAL_VIEWS"
+                 },
+                 "values": [
+                  {
+                   "double": 0
+                  }
+                 ]
+                }
+               },
+               {
+                "metric": {
+                 "metric": {
+                  "type": "EXTERNAL_WATCH_TIME"
+                 }
+                },
+                "currentValue": {
+                 "column": {
+                  "type": "EXTERNAL_WATCH_TIME"
+                 },
+                 "values": [
+                  {
+                   "double": 0
+                  }
+                 ]
+                }
+               }
+              ]
+             },
+             "externalChannelId": "UCdemochannel03xxxxxxxxx"
+            }
+           }
+          },
+          {
+           "key": "DASHBOARD_FACT_ANALYTICS_LIFETIME_SUBSCRIBERS",
+           "value": {
+            "resultTable": {
+             "metricColumns": [
+              {
+               "metric": {
+                "type": "SUBSCRIBERS_NET_CHANGE",
+                "asPercentagesOfTotal": false,
+                "includeTotal": false,
+                "cumulative": false
+               },
+               "columnAnomalies": {},
+               "counts": {
+                "values": [
+                 0
+                ]
+               }
+              }
+             ]
+            }
+           }
+          },
+          {
+           "key": "TOP_VIDEOS",
+           "value": {
+            "resultTable": {
+             "dimensionColumns": [
+              {
+               "dimension": {
+                "type": "VIDEO"
+               },
+               "strings": {},
+               "columnAnomalies": {}
+              }
+             ],
+             "metricColumns": [
+              {
+               "metric": {
+                "type": "EXTERNAL_VIEWS",
+                "asPercentagesOfTotal": false,
+                "includeTotal": false,
+                "cumulative": false
+               },
+               "columnAnomalies": {},
+               "counts": {}
+              }
+             ]
+            }
+           }
+          },
+          {
+           "key": "TOP_VIDEOS_VIDEO",
+           "value": {
+            "getCreatorVideos": {}
+           }
+          },
+          {
+           "key": "DASHBOARD_FACT_ANALYTICS_CURRENT",
+           "value": {
+            "resultTable": {
+             "metricColumns": [
+              {
+               "metric": {
+                "type": "EXTERNAL_VIEWS",
+                "asPercentagesOfTotal": false,
+                "includeTotal": false,
+                "cumulative": false
+               },
+               "columnAnomalies": {},
+               "counts": {
+                "values": [
+                 0
+                ]
+               },
+               "undefinedValueIndices": [
+                0
+               ]
+              },
+              {
+               "metric": {
+                "type": "EXTERNAL_WATCH_TIME",
+                "asPercentagesOfTotal": false,
+                "includeTotal": false,
+                "cumulative": false
+               },
+               "columnAnomalies": {},
+               "milliseconds": {
+                "values": [
+                 0
+                ]
+               },
+               "undefinedValueIndices": [
+                0
+               ]
+              },
+              {
+               "metric": {
+                "type": "SUBSCRIBERS_NET_CHANGE",
+                "asPercentagesOfTotal": false,
+                "includeTotal": false,
+                "cumulative": false
+               },
+               "columnAnomalies": {},
+               "counts": {
+                "values": [
+                 0
+                ]
+               },
+               "undefinedValueIndices": [
+                0
+               ]
+              }
+             ]
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "id": "facts"
+   },
+   {
+    "body": {
+     "basicCard": {
+      "item": {
+       "helpCenterIssuesItem": {
+        "currentIssues": [
+         {
+          "title": "Increasing Shorts length",
+          "url": "https://support.google.com/youtube/answer/11286863?hl=en"
+         },
+         {
+          "title": "Expansion of channel permissions",
+          "url": "https://support.google.com/youtube/answer/11286864?hl=en"
+         },
+         {
+          "title": "Upcoming changes to Community Guidelines warnings",
+          "url": "https://support.google.com/youtube/answer/11287076?hl=en"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "id": "product_updates"
+   },
+   {
+    "body": {
+     "carouselCard": {
+      "items": [
+       {
+        "basicItemLargeImage": {
+         "title": "YouTube Comments got an upgrade",
+         "content": "Big #MadeOnYouTube updates for creators: Connect, grow & earn via GIF/TV comments, smart moderation, group chats, member spaces & Jewels",
+         "buttonActions": [
+          {
+           "text": "Watch on YouTube",
+           "url": "https://www.youtube.com/watch?v=demoVid0005"
+          }
+         ],
+         "imageAction": {
+          "imageUrl": "https://www.gstatic.com/youtube/img/promos/e61da3420c0e59063d767661ad27187d3150ecebf500b4fe01703312d0fbfb86_1280x720.jpeg",
+          "url": "https://www.youtube.com/watch?v=demoVid0005"
+         },
+         "isDismissable": false
+        },
+        "interactionRecordingParams": {
+         "communicationType": "COMMUNICATION_TYPE_CHANNEL_DASHBOARD_CREATOR_INSIDER",
+         "promoId": "group-id-162901-32415489a",
+         "feedbackTokens": {
+          "impression": "AB9zfpIjyOT5NNb8ylcSfLhteD5sdcN3ZrmK_X6MohCsQ_QDNL63H0RU2UvZ4Gz2WsZrBmLX2InIDP5XY6VJ5aaBX42rVUT2IIU3eIN78leNHI-sRiroqdrv-sckHxss5iclFqiAiJxTqlmXZbH45o-_NIXluEHY002gN2CcOPILve8M1jA4rNc",
+          "click": "AB9zfpJr_rT-aLDElCYtpmTh-VsJ4eCaUsJ6SU__lpRWpo-lsU99LkyIG2xw_4NoUu7K4BBLbZyZj9K6IFaW4FmmGp1zyUQh1CAxfl3jealxR8cbyFHYKlizI32nw9zEY1T1UkAEwaP_LuKJ2yk_zMTrx1ocafSQAF_1AZpKOZDH2Jw-A7FC-XY",
+          "dismiss": "AB9zfpLGjF15KWHp174_sOBWAt44mGO70j3fure_t1MUv8CGBomIrRvldUMayvYpM3IX3Dx_3TQiLR_y_fw3vrBUkpIjyeLriwkLhzPbHTz0ggMCvgcmAs3MHrU-jKzG4Cp2To1S_ZcHMl3MXZW-g7NbvxbXda1mOrjWYq3R70rG4TDq5gPOIHw"
+         }
+        },
+        "id": "group-id-162901-32415489a"
+       },
+       {
+        "basicItemLargeImage": {
+         "title": "Expert advice for new creators",
+         "content": "\u202a@paddygalloway8780\u202c chats with \u202a@ColinandSamir\u202c about how to get to your first 1000 subscribers, following #MadeOnYouTube",
+         "buttonActions": [
+          {
+           "text": "Watch on YouTube",
+           "url": "https://www.youtube.com/watch?v=demoVid0008"
+          }
+         ],
+         "imageAction": {
+          "imageUrl": "https://www.gstatic.com/youtube/img/promos/8d96559c503db60468dcd7999915dc37f169e5572ad81524e67e356b8923ba9e_1280x720.jpeg",
+          "url": "https://www.youtube.com/watch?v=demoVid0008"
+         },
+         "isDismissable": false
+        },
+        "interactionRecordingParams": {
+         "communicationType": "COMMUNICATION_TYPE_CHANNEL_DASHBOARD_CREATOR_INSIDER",
+         "promoId": "group-id-162901-895478a",
+         "feedbackTokens": {
+          "impression": "AB9zfpJWl4cPf36XyzOBsd_9MN6tplFxqLtkBn18wGhr60f6d-PoKEb61PgBlQ6ziqztkxumlH1iOlz-O83PLJkhNBxMw77YDZ9gp78FA4CRfmZ7QpoJ-dKe8508LgaypE85HEV_Yx9_gHMYrFrLXz7bTUW08HuuhilBhym5mktZ4tQHMj8Q9_A",
+          "click": "AB9zfpLNi84VGoOoF4AVlv2SToEd827D99KS_I4e4b29U4w3xsCTJl_bocC91sBNprseVnTRA0lZzVNEioramhGu1CAySXS9sA-Zk3zT6QuVrHvips-Tly1POA05ylgGCy-t5tzkHNS7M3eHJAjB79KP6ppP4nV5W-U02o-panQsa3WI_NTkeTA",
+          "dismiss": "AB9zfpK-Ta8PxGuv6-r1JfqogF7gXkRhxEzbF0JMzTwILYUawdZrKZCAG2VWRX51wxDJulipuSVtm3q_0Q0_zOM_HXBNLOH05p2dMarIC_GWju3AbhTZidrOeLL0cq_8vvIRt19WkFHhzWBm1wu-U1l3EMaMJHPf5CgAA9IACggJjaApQxd8wwY"
+         }
+        },
+        "id": "group-id-162901-895478a"
+       },
+       {
+        "basicItemLargeImage": {
+         "title": "Views (Co-Viewed) & Branded Content",
+         "content": "US creators can now tag Amazon products in YouTube Shopping, see more accurate TV audience stats, and get updates on branded content deals",
+         "buttonActions": [
+          {
+           "text": "Watch on YouTube",
+           "url": "https://www.youtube.com/watch?v=demoVid0002"
+          }
+         ],
+         "imageAction": {
+          "imageUrl": "https://www.gstatic.com/youtube/img/promos/eac856335d5aaf4e8ffa99072f444cf2d45b6f8f351105cf3e041f670c53678d_1280x720.jpeg",
+          "url": "https://www.youtube.com/watch?v=demoVid0002"
+         },
+         "isDismissable": false
+        },
+        "interactionRecordingParams": {
+         "communicationType": "COMMUNICATION_TYPE_CHANNEL_DASHBOARD_CREATOR_INSIDER",
+         "promoId": "group-id-162901-3603233a",
+         "feedbackTokens": {
+          "impression": "AB9zfpKeISUBl5CzgwC0Ou-xBLU41_azJB7D9Fa0AueWsyeoaRk7mM67PvYxhvAnijKn1MuE35KQ43ZBHKV4lA0uyvhc3uEzFvIEYt0F0a9LLO6jX_G_kF_HOXlMWmQtUja4BDX5YeC-HnDsCacRHDNEAa4w0NyAVAcji3oGYulh00akQcX1sYA",
+          "click": "AB9zfpKestVYFDkex6lg7URAnpr5c6lnz887FdL2S8EZWkLLy3awyssz7DihyTa_3IPtEplCC_Qs8rTZnQY3TywJGhUwop1wXKqT6BGoqrpDm0wfC0EtzmzFPthurKxF4pYs1F-xLHVuWJLVyHx5hPNuiuotjbDW8bXuoMGqfSwXi_m4Sevm8aM",
+          "dismiss": "AB9zfpIR-m9jw1kk4oS8gSg-rRbzkhfty6ywHc5Pc1Wr5oztWq4SkzN8DNijWs_6QfMHuM2-mFT3UZdjPEvfZ79X2LQhhCrp0f5-65CiW2rbrJpiC5kbczNMAtlacuzNXoezSOHpf0OyVZ6Jxg5ghUEnR0i7LntK3MLzMmqco7oHbmsudoehA30"
+         }
+        },
+        "id": "group-id-162901-3603233a"
+       },
+       {
+        "basicItemLargeImage": {
+         "title": "Troye Sivan: Found on YouTube",
+         "content": "After #MadeOnYouTube, @ColinandSamir talk with @troyesivan about being discovered in the YouTube era",
+         "buttonActions": [
+          {
+           "text": "Watch on YouTube",
+           "url": "https://www.youtube.com/watch?v=demoVid0006"
+          }
+         ],
+         "imageAction": {
+          "imageUrl": "https://www.gstatic.com/youtube/img/promos/33283255c770afaf70b95c71cb05016f7622e1ac62d1ab4556f85bc93cec012a_1280x720.jpeg",
+          "url": "https://www.youtube.com/watch?v=demoVid0006"
+         },
+         "isDismissable": false
+        },
+        "interactionRecordingParams": {
+         "communicationType": "COMMUNICATION_TYPE_CHANNEL_DASHBOARD_CREATOR_INSIDER",
+         "promoId": "group-id-162901-892140a",
+         "feedbackTokens": {
+          "impression": "AB9zfpL7Q-qOzUgxa3DBspKNZoIABwqRb2sF8HQcr0wlgcn944yhEIz4iMVw5hwEkr30UkOeTWoNSAnpHQwQQs0BeuuYI2rONd-XJeYo8mTyxArzmTuIqhQKfHd8urN8ebz4NTLu1snUD_GaD27bDRsb6-tzYxl7fSLzW6zuv7LF6DERTpR5l9c",
+          "click": "AB9zfpIo8K4VCPwzbSbKQJmNIpoQVYGhhEbQpeuo8FQkP-J4FT4A-RqU2j5gWNdfTi9XSJOqQi7DwSYPRjgH_XykmELn1mSdIRawAIz2u3m4ISiFVuqTdWc_xBAlzdu1PcQITomiz6L4OzichE80NygV16LcsK9MV_4MDlhKWxUcHW8euTv__eg",
+          "dismiss": "AB9zfpLFECCHRH2AA19oGUMdPBt0u9iYTRHxdieW3lX03U_5y8Ou06tb65t-6M8MTAIc2dhbF8PahJrpa5a_97UGITBrhF9hQMC02pG3RGigSQ1C8xY_pV3wccbBjHvhXz0qOdgtRG6qj7xtRzmZmJQrTTGeEcPyOgHBW5VXEw1nfaPINH5-5Hc"
+         }
+        },
+        "id": "group-id-162901-892140a"
+       }
+      ]
+     }
+    },
+    "id": "creator_insider"
+   },
+   {
+    "body": {
+     "basicCard": {
+      "item": {
+       "entitySnapshotItem": {
+        "entitySnapshotCardData": {}
+       }
+      }
+     }
+    },
+    "id": "entity_snapshot"
+   }
+  ],
+  "entities": {}
+ }
+}

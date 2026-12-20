@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gemini/v1/video/no-such-job",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-length": "32",
+      "content-type": "application/json"
+    },
+    "body": {
+      "detail": "Video job not found"
+    }
+  },
+  "durationMs": 3,
+  "recordedAt": "2026-09-10T22:00:47.533Z"
+}

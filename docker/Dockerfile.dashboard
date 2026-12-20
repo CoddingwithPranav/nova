@@ -1,0 +1,74 @@
+# syntax=docker/dockerfile:1.7-labs
+#
+# The Next.js dashboard. Same base and the same deps-stage glob as
+# Dockerfile.node — see the comments there for why both are what they are.
+# This image needs neither chromium nor ffmpeg: it serves pages, and every
+# tool runs in the worker.
+FROM node:24-bookworm-slim AS base
+RUN corepack enable && corepack prepare pnpm@11.24.0 --activate
+WORKDIR /repo
+ENV CI=true
+
+# `yt-dlp-exec`'s preinstall script (tools/reels) runs the literal `python`
+# binary as a sanity gate before it is let install — see Dockerfile.node.
+# This install is the whole workspace too, so it needs the same fix.
+#
+# `bzip2` (and the `ca-certificates` Node's fetch needs) for
+# `scripts/fetch-sherpa-web.mjs`, which the build runs: sherpa-onnx ships its
+# browser runtime only as `.tar.bz2` archives (Nova's voice in the browser).
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y python-is-python3 bzip2 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+FROM base AS deps
+COPY --parents \
+     package.json pnpm-lock.yaml pnpm-workspace.yaml \
+     apps/*/package.json packages/*/package.json tools/*/package.json \
+     ./
+RUN pnpm install --frozen-lockfile
+
+FROM deps AS build
+COPY . .
+# prisma.config.ts resolves DATABASE_URL strictly at load. Code generation does
+# not connect to anything, so a placeholder satisfies it; the real URL is
+# supplied at runtime. This ENV does not reach the runtime stage.
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
+# Baked into the client bundle at build time, so it must be correct here.
+#
+# The production value is the *relative* `/api`: nginx serves this app at `/`
+# and the API under `/api/`, one origin, so the bundle carries no hostname and
+# the image is not tied to a deployment.
+ARG NEXT_PUBLIC_API_URL=/api
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+# A public demo build (nav, redirects, banner); off unless the demo compose sets it.
+ARG NEXT_PUBLIC_DEMO_MODE=false
+ENV NEXT_PUBLIC_DEMO_MODE=${NEXT_PUBLIC_DEMO_MODE}
+# A ceiling on each build's Node heap, and one turbo task at a time. The box
+# builds while the whole lab is running on it — 12 GB, two cores — and an
+# uncapped Next build beside a tsc of every package took it into swap until
+# sshd stopped answering (2026-09-25: 45 minutes unreachable, a console
+# reboot). Slower, and it finishes.
+ENV NODE_OPTIONS=--max-old-space-size=2048
+# Turbo's cache and Next's own in BuildKit cache mounts: an unchanged package
+# is restored rather than recompiled, and a changed dashboard rebuilds
+# incrementally. See Dockerfile.node.
+# The sherpa-onnx archives in a cache mount too: 200 MB fetched once, not per deploy.
+ENV SHERPA_WEB_CACHE_DIR=/root/.cache/homelab-sherpa-web
+RUN --mount=type=cache,id=homelab-turbo,target=/repo/.turbo/cache,sharing=locked \
+    --mount=type=cache,id=homelab-next,target=/repo/apps/dashboard/.next/cache,sharing=locked \
+    --mount=type=cache,id=homelab-sherpa-web,target=/root/.cache/homelab-sherpa-web,sharing=locked \
+    pnpm --filter @homelab/db generate \
+ && pnpm turbo build --concurrency=1 --filter=@homelab/dashboard
+
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY --from=build /repo /repo
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+USER node
+EXPOSE 3000
+# `next` directly, not through pnpm. /repo belongs to root while this runs as
+# `node`, and any pnpm invocation first runs a dependency check that wants to
+# write a temp file next to the lockfile — which fails with EACCES before the
+# server ever starts. Nothing here needs a package manager at run time.
+WORKDIR /repo/apps/dashboard
+CMD ["node_modules/.bin/next", "start", "--port", "3000"]

@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/flow/v1/video",
+    "body": {
+      "prompt": "A paper boat drifting down a rain gutter, close up, slow push in.",
+      "mode": "direct",
+      "duration": 4,
+      "resolution": "360p",
+      "aspect_ratio": "16:9",
+      "output_count": 1
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-length": "208",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "d3a197b1-63af-40e5-b3af-2fffddcaa196",
+      "status": "queued",
+      "prompt": "A paper boat drifting down a rain gutter, close up, slow push in.",
+      "account": "utsj5yh1-profile-2",
+      "text": null,
+      "assets": [],
+      "error": null
+    }
+  },
+  "durationMs": 1023,
+  "recordedAt": "2026-09-10T22:01:54.484Z"
+}

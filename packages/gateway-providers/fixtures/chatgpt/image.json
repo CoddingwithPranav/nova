@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/chatgpt/v1/images/generations",
+    "body": {
+      "prompt": "A single red paper boat on a still grey pond, top-down, soft light."
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "212",
+      "content-type": "application/json"
+    },
+    "body": {
+      "model": "chatgpt-web-image",
+      "created": 1789077715,
+      "data": [
+        {
+          "url": "/files/e5c8dd9fb36c456ab3ab75d1ae508540.png",
+          "revised_prompt": "Red Origami Boat on Calm Gray Water"
+        }
+      ],
+      "usage": null,
+      "account": "utsj5yh1-profile-2"
+    }
+  },
+  "durationMs": 24677,
+  "recordedAt": "2026-09-10T22:01:55.980Z"
+}

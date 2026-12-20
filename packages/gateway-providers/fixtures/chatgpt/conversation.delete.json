@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/chatgpt/v1/conversations/conv_cdcf7558807040d5a5de0bfab8b5bc17",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "93",
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "conv_cdcf7558807040d5a5de0bfab8b5bc17",
+      "object": "conversation.deleted",
+      "deleted": true
+    }
+  },
+  "durationMs": 8,
+  "recordedAt": "2026-09-10T22:01:31.303Z"
+}

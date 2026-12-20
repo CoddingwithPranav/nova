@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/chatgpt/v1/chat/completions",
+    "body": {
+      "conversation_id": "conv_cdcf7558807040d5a5de0bfab8b5bc17",
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is my favourite colour?"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-length": "511",
+      "content-type": "application/json",
+      "x-conversation-id": "conv_cdcf7558807040d5a5de0bfab8b5bc17"
+    },
+    "body": {
+      "id": "chatcmpl-0be8e2ede0c44d38a1ec11cf6098cd0c",
+      "object": "chat.completion",
+      "created": 1789077684,
+      "model": "chatgpt-web",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Teal",
+            "refusal": null
+          },
+          "finish_reason": "stop",
+          "logprobs": null
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 1,
+        "total_tokens": 8,
+        "estimated": true
+      },
+      "system_fingerprint": null,
+      "provider": "chatgpt",
+      "account": "utsj5yh1-profile-2",
+      "conversation_id": "conv_cdcf7558807040d5a5de0bfab8b5bc17",
+      "history_truncated": 0,
+      "links": [],
+      "images": []
+    }
+  },
+  "durationMs": 7205,
+  "recordedAt": "2026-09-10T22:01:31.293Z"
+}
